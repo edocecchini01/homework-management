@@ -5,6 +5,10 @@ import express from 'express';
 const app = new express();
 const port = 3001;
 
+// middleware
+app.use(express.json());
+app.use(morgan('dev'));
+
 // activate the server
 app.listen(port, () => {
   console.log(`Server listening at http://localhost:${port}`);
