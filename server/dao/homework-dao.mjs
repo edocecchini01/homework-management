@@ -23,8 +23,8 @@ export const createHomework = (homework, studentsIds) => {
         // query executed in order
         db.serialize(() => {
             db.run('BEGIN TRANSACTION');
-            const sql = 'INSERT INTO homework(question,answer,state,score,teacherId) VALUES (?, ?, ?, ?, ?)';
-            db.run(sql, [homework.question, homework.answer, homework.state, homework.score, homework.teacherId], function (err) {
+            const sql = 'INSERT INTO homework(question,state,teacherId) VALUES (?, ?, ?)';
+            db.run(sql, [homework.question, "open", homework.teacherId], function (err) {
                 if (err) {
                     db.run('ROLLBACK');
                     reject(err);

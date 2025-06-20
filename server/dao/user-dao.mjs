@@ -45,7 +45,7 @@ export const getStudentsStats = () => {
     return new Promise((resolve, reject) => {
         db.all(sql, [], (err, rows) => {
             if (err) return reject(err);
-
+            
             //create the stats
             const stats = {};
             //group by student
@@ -68,7 +68,7 @@ export const getStudentsStats = () => {
                     }
                 }
             }
-
+            
             //make an array of stats 
             const result = Object.values(stats).map(student => {
                 if(student.closeHomeworks <= 0){
@@ -78,7 +78,7 @@ export const getStudentsStats = () => {
                 }
                 return student;
             });
-
+            
             resolve(result);
         });
     });
@@ -98,4 +98,41 @@ export const getTeacherById = (id) => {
             }
         });
     });
+};
+
+// check pair of student in a group
+export const checkPairsInGroup = async (studentIds) => {
+    const pairs = [];
+    // generate all the possible pairs of student
+    for(let i = 0; i<studentIds.length; i++){
+        for(let j = i + 1; j < studentIds.length; j++){
+            pairs.push([studentIds[i],studentIds[j]]);
+        }
+    }
+    // one row for each homework where the pairs of students was together
+    const sql = `
+        SELECT
+            COUNT(studentId) as numStudents,
+            sh.homeworkId 
+        FROM student_homework sh
+        WHERE sh.studentId = ?
+        OR sh.studentId = ?
+        GROUP BY sh.homeworkId
+        HAVING COUNT(studentId) >= 2
+    `;
+    
+    for (const [id1, id2] of pairs) {
+        const rows = await new Promise((resolve, reject) => {
+            db.all(sql, [id1, id2], (err, rows) => {
+                if (err) return reject(err);
+                resolve(rows);
+            });
+        });
+
+        if (rows.length >= 2) {
+            return { isValid: false, error: "invalid combination of students" };
+        }
+    }
+    
+    return { isValid: true };
 };

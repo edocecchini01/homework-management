@@ -1,4 +1,4 @@
-function Homework(id, question, answer, state = "open", score = null, teacherId){
+function Homework(id, question, answer = null, state = "open", score = null, teacherId){
     this.id = id;
     this.question = question;
     this.answer = answer;
