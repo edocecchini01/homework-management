@@ -2,7 +2,7 @@ import sqlite from 'sqlite3';
 import { User } from '../models/user.mjs';
 
 //open the database
-const db = new sqlite.Database('homeworks.sqlite', (err) => {
+const db = new sqlite.Database('./db/homework.sqlite', (err) => {
     if (err) throw err;
 });
 
