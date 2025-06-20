@@ -1,6 +1,11 @@
 import sqlite from 'sqlite3';
 import { User } from '../models/user.mjs';
 
+//open the database
+const db = new sqlite.Database('homeworks.sqlite', (err) => {
+    if (err) throw err;
+});
+
 // get all the students
 export const listStudents = () => {
     return new Promise((resolve, reject) => {
@@ -9,7 +14,8 @@ export const listStudents = () => {
             if (err) {
                 reject(err);
             } else {
-                resolve(rows);
+                const students = rows.map((student) => new User(student.id, student.name, student.surname,student.email,"",student.role));
+                resolve(students);
             }
         });
     });
@@ -77,3 +83,19 @@ export const getStudentsStats = () => {
         });
     });
 }
+
+// get a teacher by its id
+export const getTeacherById = (id) => {
+    return new Promise((resolve, reject) => {
+        const sql = 'SELECT * FROM user WHERE id = ? AND role = "teacher"';
+        db.get(sql, [id], (err, row) => {
+            if (err) {
+                reject(err);
+            } else if (row === undefined) {
+                resolve({ error: "Teacher not available, check the inserted id." });
+            } else {
+                resolve(new User(row.id, row.name, row.surname, row.email, row.password, row.role));
+            }
+        });
+    });
+};
