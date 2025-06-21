@@ -1,27 +1,123 @@
-import { app } from "../index.mjs";
+import express, { response } from 'express';
+import {check, validationResult} from 'express-validator';
+import { checkPairsInGroup } from "../dao/user-dao.mjs";
+import { createHomework, getHomeworkById, gradeHomework, listOpenHomeworksOfAStudent, answerHomework } from "../dao/homework-dao.mjs";
+
+const router = express.Router();
 
 // POST /api/homeworks (poi va inserito l'id del teacher che chiama la route)
-app.post('/api/homeworks', [
+router.post('/homeworks', [
   check('question').notEmpty(),
-  check('studentsIds').isArray({min: 2, max: 6}).withMessage('Invalid number of students'),
-  //voglio verificare che 
+  check('studentsIds').isArray({min: 2, max: 6}).withMessage('A group must include between 2 and 6 students'),
+], async (req, res) => {
+  const errors = validationResult(req);
+
+  const { question, studentsIds } = req.body;
+
+  const valid = await checkPairsInGroup(studentsIds,3); //FAKE TEACHER
+  if (!errors.isEmpty()) {
+    return res.status(422).json({errors: errors.array()});
+  }
+
+  if(!valid.isValid){
+    return res.status(422).json({error: valid.error});
+  }
+
+  const homeworkToCreate = {question, teacherId: 4}; //FAKE TEACHER
+  try {
+    await createHomework(homeworkToCreate,studentsIds);
+    res.status(201).end();
+  } catch {
+    res.status(503).json({'error': 'Impossible to create the homework'});
+  }
+});
+
+// GET /api/homeworks/<id>/answer
+router.get('/homeworks/:id/answer', async (req, res) => {
+  try {
+    const homework = await getHomeworkById(req.params.id);
+    if(homework.error) {
+      res.status(404).json(homework);
+    } else {
+      res.json(homework.answer);
+    }
+  }
+  catch {
+    res.status(500).end();
+  }
+});
+
+// PATCH /api/homeworks/<id>/score
+router.patch('/homeworks/:id/score', [
+  check('score').notEmpty(),
+  check('score').isInt({min: 0, max: 30}).withMessage('Score must be between 0 and 30'),
 ], async (req, res) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(422).json({errors: errors.array()});
   }
 
-  const answerToUpdate = req.body;
-  answerToUpdate.id = req.params.id;
-
-  if(answerToUpdate.email !== req.user.username){
-    return res.status(401).json({error: 'You can\'t change the author of your question'});
-  }
+  const homeworkId = req.params.id;
+  const { score } = req.body;
 
   try {
-    await updateAnswer(answerToUpdate);
-    res.status(200).end();
+    const result = await gradeHomework(homeworkId,score,4); //FAKE TEACHER
+    if (result.status === 'not_found'){
+      return res.status(404).json({ error: 'Correct homework not found' });
+    }
+    if (result.status === 'not_open'){
+      return res.status(400).json({ error: 'Homework is close' });
+    }
+    if (result.status === 'no_answer'){
+      return res.status(400).json({ error: 'Homework has no answer' }) 
+    }
+
+    res.status(204).end();
   } catch {
-    res.status(503).json({'error': `Impossible to update answer #${req.params.id}.`});
+    res.status(503).json({error: 'Impossible to create the homework'});
   }
 });
+
+// GET /api/students/<id>/homeworks
+router.get('/students/:id/homeworks', async (req, res) => {
+  try {
+    const homeworks = await listOpenHomeworksOfAStudent(req.params.id);
+    if (homeworks.error) {
+      return res.status(404).json(homeworks);
+    }
+    const homeworksWithoutId = homeworks.map(({ id, ...rest }) => rest);
+    res.json(homeworksWithoutId);
+  } catch (err) {
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+// PATCH /api/homeworks/<id>/answer
+router.patch('/homeworks/:id/answer', [
+  check('answer').notEmpty(),
+  check('answer').isString().withMessage('Answer must be a string'),
+], async (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(422).json({errors: errors.array()});
+  }
+
+  const homeworkId = req.params.id;
+  const { answer } = req.body;
+
+  try {
+    const result = await answerHomework(homeworkId,answer);
+    if (result.status === 'not_found'){
+      return res.status(404).json({ error: 'Homework not found' });
+    }
+    if (result.status === 'not_open'){
+      return res.status(400).json({ error: 'Homework is close' });
+    }
+
+    res.status(204).end();
+  } catch {
+    res.status(503).json({error: 'Impossible to create the homework'});
+  }
+});
+
+export default router;

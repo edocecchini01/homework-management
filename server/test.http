@@ -1,0 +1,35 @@
+POST http://localhost:3001/api/homeworks
+content-type: application/json
+
+{
+  "question": "Quanto fa 9 + 4?",
+  "studentsIds": [0,1]
+}
+
+###
+PATCH http://localhost:3001/api/homeworks/2/score
+content-type: application/json
+
+{
+  "score": 25
+}
+
+###
+GET http://localhost:3001/api/students
+
+###
+GET http://localhost:3001/api/students/stats
+
+###
+GET http://localhost:3001/api/students/1/homeworks
+
+###
+PATCH http://localhost:3001/api/homeworks/2/answer
+content-type: application/json
+
+{
+  "answer": "Fa 9?"
+}
+
+###
+GET http://localhost:3001/api/students/1/homeworks/stats

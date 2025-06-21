@@ -62,14 +62,26 @@ export const getHomeworkById = (id) => {
 };
 
 // grade an homework
-export const gradeHomework = (homeworkId, score) => {
+export const gradeHomework = (homeworkId, score, teacherId) => {
     return new Promise((resolve, reject) => {
-        const sql = 'UPDATE homework SET score = ? WHERE id = ?';
-        db.run(sql, [score, homeworkId], function (err) {
-            if (err)
-                reject(err);
-            else
-            resolve(this.changes);
+        const sqlCheck = 'SELECT id, state, answer FROM homework WHERE id = ? AND teacherId = ?';
+        db.get(sqlCheck, [homeworkId, teacherId], (err, row) => {
+            if (err) return reject(err);
+            if(!row){
+                return resolve({status: 'not_found'});
+            }
+            if(row.state !== 'open'){
+                return resolve({status: 'not_open'});
+            }
+            if(row.answer == null){
+                return resolve({status: 'no_answer'});
+            }
+            
+            const sqlUpdate = 'UPDATE homework SET score = ?, state = ? WHERE id = ?';
+            db.run(sqlUpdate, [score, "close", homeworkId], function (err) {
+                if (err) reject(err);
+                else resolve({ status: 'ok', changes: this.changes });
+            });
         });
     });
 }
@@ -77,21 +89,26 @@ export const gradeHomework = (homeworkId, score) => {
 // get all open homeworks for a student
 export const listOpenHomeworksOfAStudent = (studentId) => {
     return new Promise ((resolve, reject) => {
-        const sql = `
-        SELECT h.*
-        FROM student_homework sh
-        JOIN homework h ON sh.homeworkId = h.id
-        JOIN user u ON h.teacherId = u.id
-        WHERE sh.studentId = ?
-        AND h.state = 'open'
-    `;
-        db.all(sql, [studentId], (err, rows) => {
-            if (err) {
-                reject(err);
-            } else {
-                const homeworks = rows.map((homework) => new Homework(homework.id, homework.question, homework.answer, homework.state, homework.score, homework.teacherId));
-                resolve(homeworks);
-            }
+        const sqlCheck = 'SELECT id FROM user WHERE id = ? AND role = "student"';
+        db.get(sqlCheck, [studentId], (err, row) => {
+            if (err) return reject(err);
+            if (!row) return resolve({ error: "Student not available, check the inserted id" });
+            
+            const sql = `
+                SELECT h.*
+                FROM student_homework sh
+                JOIN homework h ON sh.homeworkId = h.id
+                WHERE sh.studentId = ?
+                AND h.state = 'open'
+            `;
+            db.all(sql, [studentId], (err, rows) => {
+                if (err) {
+                    reject(err);
+                } else {
+                    const homeworks = rows.map((homework) => new Homework(homework.id, homework.question, homework.answer, homework.state, homework.score, homework.teacherId));
+                    resolve(homeworks);
+                }
+            });
         });
     });
 }
@@ -99,65 +116,21 @@ export const listOpenHomeworksOfAStudent = (studentId) => {
 // answer an homework
 export const answerHomework = (homeworkId, answer) => {
     return new Promise((resolve, reject) => {
-        const sql = 'UPDATE homework SET answer = ? WHERE id = ?';
-        db.run(sql, [answer, homeworkId], function (err) {
-            if (err)
-                reject(err);
-            else
-            resolve(this.changes);
+        const sqlCheck = 'SELECT id, state FROM homework WHERE id = ?';
+        db.get(sqlCheck, [homeworkId], (err, row) => {
+            if (err) return reject(err);
+            if(!row){
+                return resolve({status: 'not_found'});
+            }
+            if(row.state !== 'open'){
+                return resolve({status: 'not_open'});
+            }
+            
+            const sql = 'UPDATE homework SET answer = ? WHERE id = ?';
+            db.run(sql, [answer, homeworkId], function (err) {
+                if (err) reject(err);
+                else resolve({ status: 'ok', changes: this.changes });
+            });
         });
     });
 }
-
-// Get stats for all closed homework of a student
-export const getCloseHomeworkStatsOfStudent = (studentId) => {
-    const sql = `
-        SELECT 
-            h.question,
-            h.answer,
-            h.state,
-            h.score,
-            u.name AS teacherName,
-            u.surname AS teacherSurname,
-            (
-                SELECT COUNT(*) 
-                FROM student_homework sh2 
-                WHERE sh2.homeworkId = h.id
-            ) AS groupSize
-        FROM student_homework sh
-        JOIN homework h ON sh.homeworkId = h.id
-        JOIN user u ON h.teacherId = u.id
-        WHERE sh.studentId = ?
-        AND h.state = 'close'
-    `;
-    return new Promise((resolve, reject) => {
-        db.all(sql, [studentId], (err, rows) => {
-            if (err) return reject(err);
-
-            const homeworks = [];
-            let weightedSum = 0;
-            let homeworkWithScores = 0;
-            
-            for (const row of rows) {
-                homeworks.push({
-                    question: row.question,
-                    answer: row.answer,
-                    state: row.state,
-                    teacherName: row.teacherName,
-                    teacherSurname: row.teacherSurname,
-                    score: row.score,
-                    groupSize: row.groupSize
-                });
-
-                if (row.score !== null) {
-                    weightedSum += row.score * (1 / row.groupSize);
-                    homeworkWithScores++;
-                }
-            }
-            
-            const averageScore = homeworkWithScores > 0 ? weightedSum / homeworkWithScores : 0;
-            
-            resolve({ homeworks, averageScore });
-        });
-    });
-};
