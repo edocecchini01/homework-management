@@ -95,19 +95,32 @@ export const listOpenHomeworksOfAStudent = (studentId) => {
             if (!row) return resolve({ error: "Student not available, check the inserted id" });
             
             const sql = `
-                SELECT h.*
+                SELECT 
+                    h.id,
+                    h.question,
+                    h.answer,
+                    u.name AS teacherName,
+                    u.surname AS teacherSurname
                 FROM student_homework sh
                 JOIN homework h ON sh.homeworkId = h.id
+                JOIN user u ON h.teacherId = u.id
                 WHERE sh.studentId = ?
                 AND h.state = 'open'
             `;
             db.all(sql, [studentId], (err, rows) => {
-                if (err) {
-                    reject(err);
-                } else {
-                    const homeworks = rows.map((homework) => new Homework(homework.id, homework.question, homework.answer, homework.state, homework.score, homework.teacherId));
-                    resolve(homeworks);
+                if (err) reject(err);
+                
+                const homeworks = [];
+                for (const row of rows) {
+                    homeworks.push({
+                        id: row.id,
+                        question: row.question,
+                        answer: row.answer,
+                        teacherName: row.teacherName,
+                        teacherSurname: row.teacherSurname,
+                    });
                 }
+                resolve(homeworks);
             });
         });
     });

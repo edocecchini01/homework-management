@@ -32,14 +32,14 @@ router.post('/homeworks', [
   }
 });
 
-// GET /api/homeworks/<id>/answer
-router.get('/homeworks/:id/answer', async (req, res) => {
+// GET /api/homeworks/<id>
+router.get('/homeworks/:id', async (req, res) => {
   try {
     const homework = await getHomeworkById(req.params.id);
     if(homework.error) {
       res.status(404).json(homework);
     } else {
-      res.json(homework.answer);
+      res.json(homework);
     }
   }
   catch {
@@ -85,8 +85,7 @@ router.get('/students/:id/homeworks', async (req, res) => {
     if (homeworks.error) {
       return res.status(404).json(homeworks);
     }
-    const homeworksWithoutId = homeworks.map(({ id, ...rest }) => rest);
-    res.json(homeworksWithoutId);
+    res.json(homeworks);
   } catch (err) {
     res.status(500).json({ error: 'Internal Server Error' });
   }

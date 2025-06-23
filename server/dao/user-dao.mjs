@@ -15,6 +15,7 @@ export const listStudents = () => {
                 reject(err);
             } else {
                 const students = rows.map((student) => ({
+                    id: student.id,
                     name: student.name,
                     surname: student.surname,
                     email: student.email
@@ -57,6 +58,7 @@ export const getStudentsStats = (teacherId) => {
             for (const row of rows){
                 if(!stats[row.studentId]){
                     stats[row.studentId] = {
+                        id: row.studentId,
                         name: row.name,
                         surname: row.surname,
                         openHomeworks: 0,
@@ -122,7 +124,7 @@ export const checkPairsInGroup = async (studentIds, teacherId) => {
         FROM student_homework sh
         JOIN homework h ON sh.homeworkId = h.id
         WHERE (sh.studentId = ? OR sh.studentId = ?)
-          AND h.teacherId = ?
+        AND h.teacherId = ?
         GROUP BY sh.homeworkId
         HAVING COUNT(sh.studentId) >= 2
     `;
@@ -152,7 +154,8 @@ export const getCloseHomeworkStatsOfStudent = (studentId) => {
             if (!row) return resolve({ error: "Student not available, check the inserted id" });
             
             const sql = `
-                SELECT 
+                SELECT
+                    h.id, 
                     h.question,
                     h.answer,
                     h.state,
@@ -179,6 +182,7 @@ export const getCloseHomeworkStatsOfStudent = (studentId) => {
                 
                 for (const row of rows) {
                     homeworks.push({
+                        id: row.id,
                         question: row.question,
                         answer: row.answer,
                         state: row.state,
