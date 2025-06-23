@@ -15,6 +15,12 @@ content-type: application/json
 }
 
 ###
+GET http://localhost:3001/api/homeworks
+
+###
+GET http://localhost:3001/api/homeworks/2
+
+###
 GET http://localhost:3001/api/students
 
 ###

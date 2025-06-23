@@ -45,6 +45,28 @@ export const createHomework = (homework, studentsIds) => {
     });
 };
 
+// get all the homeworks of a teacher
+export const listHomeworks = (teacherId) => {
+    return new Promise((resolve, reject) => {
+        const sql = 'SELECT * FROM homework WHERE teacherId = ?';
+        db.all(sql, [teacherId], (err, rows) => {
+            if (err) {
+                reject(err);
+            } else {
+                const homeworks = rows.map((row) => new Homework(
+                    row.id,
+                    row.question,
+                    row.answer,
+                    row.state,
+                    row.score,
+                    row.teacherId
+                ));
+                resolve(homeworks);
+            }
+        });
+    });
+}
+
 //get an homework given its id
 export const getHomeworkById = (id) => {
     return new Promise((resolve, reject) => {

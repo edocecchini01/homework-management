@@ -1,7 +1,7 @@
 import express, { response } from 'express';
 import {check, validationResult} from 'express-validator';
 import { checkPairsInGroup } from "../dao/user-dao.mjs";
-import { createHomework, getHomeworkById, gradeHomework, listOpenHomeworksOfAStudent, answerHomework } from "../dao/homework-dao.mjs";
+import { createHomework, getHomeworkById, gradeHomework, listOpenHomeworksOfAStudent, answerHomework, listHomeworks } from "../dao/homework-dao.mjs";
 
 const router = express.Router();
 
@@ -29,6 +29,17 @@ router.post('/homeworks', [
     res.status(201).end();
   } catch {
     res.status(503).json({'error': 'Impossible to create the homework'});
+  }
+});
+
+// GET /api/homeworks
+router.get('/homeworks', async (req, res) => {
+  try {
+    const homeworks = await listHomeworks(4); //FAKE TEACHER
+    const hWithoutTeacher = homeworks.map(({ teacherId, ...rest }) => rest);
+    res.json(hWithoutTeacher);
+  } catch (err) {
+    res.status(500).json({ error: 'Internal Server Error' });
   }
 });
 
