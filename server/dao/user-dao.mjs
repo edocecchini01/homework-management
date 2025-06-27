@@ -34,6 +34,7 @@ export const getStudentsStats = (teacherId) => {
                 u.id AS studentId,
                 u.name,
                 u.surname,
+                u.email,
                 h.id AS homeworkId,
                 h.state,
                 h.score,
@@ -61,6 +62,7 @@ export const getStudentsStats = (teacherId) => {
                         id: row.studentId,
                         name: row.name,
                         surname: row.surname,
+                        email: row.email,
                         openHomeworks: 0,
                         closeHomeworks: 0,
                         averageScore: 0
