@@ -2,5 +2,29 @@
   --color-background: #FFFEEF;
   --color-cont: #A1CCD1;
   --color-use: #FF963B;
-  --color-cont-l: #D8EDEF;
+  --color-cont-l: #d2e6e8;
+}
+
+body {
+  background-color: var(--color-background);
+}
+
+.homework-card {
+  transition: background-color 0.2s;
+}
+.homework-card:hover {
+  background-color: #fff0e4;
+}
+
+.state-dot {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+hr.dashed {
+  border-top: 3px dashed var(--color-use);
 }

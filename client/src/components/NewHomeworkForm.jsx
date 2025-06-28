@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Container, Row, Col, Form, Card, Button } from 'react-bootstrap';
+import { Container, Form, Button } from 'react-bootstrap';
 
 function NewHomeworkForm() {
     const [question, setQuestion] = useState('');
@@ -31,7 +31,7 @@ function NewHomeworkForm() {
         <>
             <h2>Create a new homework: </h2>
             <Container className="w-50 p-5 d-flex flex-column gap-3 rounded"
-            style={{ backgroundColor: 'var(--color-cont)' }}>
+            style={{ backgroundColor: 'var(--color-cont-l)' }}>
             <Form onSubmit={handleSubmit}>
                 <Form.Group className="mb-3" controlId="formHomeworkQuestion">
                     <Form.Label><strong>Question:</strong></Form.Label>
