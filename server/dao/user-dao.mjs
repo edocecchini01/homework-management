@@ -1,4 +1,5 @@
 import sqlite from 'sqlite3';
+import crypto from 'crypto';
 import { User } from '../models/user.mjs';
 
 //open the database
@@ -103,7 +104,7 @@ export const getTeacherById = (id) => {
             } else if (row === undefined) {
                 resolve({ error: "Teacher not available, check the inserted id." });
             } else {
-                resolve(new User(row.id, row.name, row.surname, row.email, row.password, row.role));
+                resolve(new User(row.id, row.name, row.surname, row.email, undefined, undefined, undefined));
             }
         });
     });
@@ -203,6 +204,55 @@ export const getCloseHomeworkStatsOfStudent = (studentId) => {
                 const averageScore = homeworkWithScores > 0 ? weightedSum / homeworkWithScores : 0;
                 
                 resolve({ homeworks, averageScore });
+            });
+        });
+    });
+};
+
+// login
+export const getUser = (email, password) => {
+    return new Promise((resolve, reject) => {
+        const sql = 'SELECT * FROM user WHERE email = ?';
+        db.get(sql, [email], (err, row) => {
+            if (err) { 
+                reject(err); 
+            }
+            else if (row === undefined) { 
+                resolve(false); 
+            }
+            else {
+                const user = {
+                    id: row.id,
+                    name: row.name,
+                    surname: row.surname,
+                    email: row.email,
+                    role: row.role,
+                    salt: row.salt
+                };
+                
+                crypto.scrypt(password, row.salt, 16, function(err, hashedPassword) {
+                    if (err) reject(err);
+                    if(!crypto.timingSafeEqual(Buffer.from(row.password, 'hex'), hashedPassword))
+                        resolve(false);
+                    else
+                    resolve(user);
+                });
+            }
+        });
+    });
+};
+
+//DEV FUNCTION
+export const createUser = (name, surname, email, password, role) => {
+    return new Promise((resolve, reject) => {
+        const salt = crypto.randomBytes(16).toString('hex');
+        crypto.scrypt(password, salt, 16, (err, hashedPassword) => {
+            if (err) return reject(err);
+            const sql = `INSERT INTO user (name, surname, email, password, salt, role)
+                         VALUES (?, ?, ?, ?, ?, ?)`;
+            db.run(sql, [name, surname, email, hashedPassword.toString('hex'), salt, role], function (err) {
+                if (err) return reject(err);
+                resolve(this.lastID);
             });
         });
     });

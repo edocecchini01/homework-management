@@ -2,19 +2,23 @@ import express, { response } from 'express';
 import {check, validationResult} from 'express-validator';
 import { checkPairsInGroup } from "../dao/user-dao.mjs";
 import { createHomework, getHomeworkById, gradeHomework, listOpenHomeworksOfAStudent, answerHomework, listHomeworks } from "../dao/homework-dao.mjs";
+import { isStudent, isTeacher, isLoggedIn } from '../middleware/auth.mjs';
 
 const router = express.Router();
 
-// POST /api/homeworks (poi va inserito l'id del teacher che chiama la route)
-router.post('/homeworks', [
+// POST /api/homeworks
+router.post('/homeworks',
+  isTeacher, 
+  [
   check('question').notEmpty(),
   check('studentsIds').isArray({min: 2, max: 6}).withMessage('A group must include between 2 and 6 students'),
 ], async (req, res) => {
   const errors = validationResult(req);
 
+  const teacherId = req.user?.id;
   const { question, studentsIds } = req.body;
 
-  const valid = await checkPairsInGroup(studentsIds,3); //FAKE TEACHER
+  const valid = await checkPairsInGroup(studentsIds,teacherId);
   if (!errors.isEmpty()) {
     return res.status(422).json({errors: errors.array()});
   }
@@ -23,7 +27,7 @@ router.post('/homeworks', [
     return res.status(422).json({error: valid.error});
   }
 
-  const homeworkToCreate = {question, teacherId: 4}; //FAKE TEACHER
+  const homeworkToCreate = {question, teacherId: teacherId};
   try {
     await createHomework(homeworkToCreate,studentsIds);
     res.status(201).end();
@@ -33,9 +37,10 @@ router.post('/homeworks', [
 });
 
 // GET /api/homeworks
-router.get('/homeworks', async (req, res) => {
+router.get('/homeworks', isTeacher, async (req, res) => {
   try {
-    const homeworks = await listHomeworks(4); //FAKE TEACHER
+    const teacherId = req.user?.id;
+    const homeworks = await listHomeworks(teacherId);
     const hWithoutTeacher = homeworks.map(({ teacherId, ...rest }) => rest);
     res.json(hWithoutTeacher);
   } catch (err) {
@@ -44,7 +49,7 @@ router.get('/homeworks', async (req, res) => {
 });
 
 // GET /api/homeworks/<id>
-router.get('/homeworks/:id', async (req, res) => {
+router.get('/homeworks/:id', isLoggedIn, async (req, res) => {
   try {
     const homework = await getHomeworkById(req.params.id);
     if(homework.error) {
@@ -59,7 +64,8 @@ router.get('/homeworks/:id', async (req, res) => {
 });
 
 // PATCH /api/homeworks/<id>/score
-router.patch('/homeworks/:id/score', [
+router.patch('/homeworks/:id/score', isTeacher,
+  [
   check('score').notEmpty(),
   check('score').isInt({min: 0, max: 30}).withMessage('Score must be between 0 and 30'),
 ], async (req, res) => {
@@ -68,11 +74,12 @@ router.patch('/homeworks/:id/score', [
     return res.status(422).json({errors: errors.array()});
   }
 
+  const teacherId = req.user?.id;
   const homeworkId = req.params.id;
   const { score } = req.body;
 
   try {
-    const result = await gradeHomework(homeworkId,score,4); //FAKE TEACHER
+    const result = await gradeHomework(homeworkId,score,teacherId);
     if (result.status === 'not_found'){
       return res.status(404).json({ error: 'Correct homework not found' });
     }
@@ -90,7 +97,7 @@ router.patch('/homeworks/:id/score', [
 });
 
 // GET /api/students/<id>/homeworks
-router.get('/students/:id/homeworks', async (req, res) => {
+router.get('/students/:id/homeworks', isStudent, async (req, res) => {
   try {
     const homeworks = await listOpenHomeworksOfAStudent(req.params.id);
     if (homeworks.error) {
@@ -103,7 +110,8 @@ router.get('/students/:id/homeworks', async (req, res) => {
 });
 
 // PATCH /api/homeworks/<id>/answer
-router.patch('/homeworks/:id/answer', [
+router.patch('/homeworks/:id/answer', isStudent,
+  [
   check('answer').notEmpty(),
   check('answer').isString().withMessage('Answer must be a string'),
 ], async (req, res) => {

@@ -1,41 +1,75 @@
+### Crea utente per dev
+POST http://localhost:3001/api/dev-create-user?secret=creeeeeeate
+Content-Type: application/json
+
+{
+  "name": "Mario",
+  "surname": "Rossi",
+  "email": "mario.rossi@email.com",
+  "password": "password123",
+  "role": "teacher"
+}
+
+### LOGIN
+POST http://localhost:3001/api/sessions
+Content-Type: application/json
+
+{
+  "username": "mario.rossi@email.com",
+  "password": "password123"
+}
+
+### Salva il cookie di sessione per le richieste successive
+@session = {{login.response.headers.set-cookie}}
+
+### Crea homework
 POST http://localhost:3001/api/homeworks
-content-type: application/json
+Content-Type: application/json
+Cookie: {{session}}
 
 {
   "question": "Quanto fa 9 + 4?",
   "studentsIds": [0,1]
 }
 
-###
+### Aggiorna punteggio homework
 PATCH http://localhost:3001/api/homeworks/2/score
-content-type: application/json
+Content-Type: application/json
+Cookie: {{session}}
 
 {
   "score": 25
 }
 
-###
+### Ottieni tutti gli homework
 GET http://localhost:3001/api/homeworks
+Cookie: {{session}}
 
-###
+### Ottieni homework specifico
 GET http://localhost:3001/api/homeworks/2
+Cookie: {{session}}
 
-###
+### Ottieni tutti gli studenti
 GET http://localhost:3001/api/students
+Cookie: {{session}}
 
-###
+### Ottieni statistiche studenti
 GET http://localhost:3001/api/students/stats
+Cookie: {{session}}
 
-###
+### Ottieni homework di uno studente specifico
 GET http://localhost:3001/api/students/1/homeworks
+Cookie: {{session}}
 
-###
+### Aggiorna risposta homework
 PATCH http://localhost:3001/api/homeworks/2/answer
-content-type: application/json
+Content-Type: application/json
+Cookie: {{session}}
 
 {
   "answer": "Fa 9?"
 }
 
-###
+### Ottieni statistiche homework di uno studente
 GET http://localhost:3001/api/students/0/homeworks/stats
+Cookie: {{session}}
