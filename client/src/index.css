@@ -28,3 +28,48 @@ body {
 hr.dashed {
   border-top: 3px dashed var(--color-use);
 }
+
+.custom-card {
+  border-radius: 12px;
+  transition: all 0.2s ease-in-out;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  margin-bottom: 16px;
+  background-color: #f8f9fa;
+  border: 1px solid #e9ecef;
+}
+
+.card-avatar {
+  width: 50px;
+  height: 50px;
+  background: linear-gradient(135deg, var(--color-use), #a259ff);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: bold;
+  font-size: 16px;
+}
+
+.card-badge-custom {
+  background-color: #f8f9fa;
+  color: #333;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: bold;
+  border: 1px solid #c0d2e4;
+  min-width: 32px;
+  text-align: center;
+}
+
+.card-badge-avg {
+  background-color: var(--color-use);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: bold;
+  min-width: 32px;
+  text-align: center;
+}
