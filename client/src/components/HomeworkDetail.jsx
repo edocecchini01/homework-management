@@ -1,8 +1,10 @@
-import { Container, Form, Row, Col } from "react-bootstrap";
+import { Container, Form, Row, Col, FormGroup, Button } from "react-bootstrap";
 import { useParams } from "react-router-dom";
+import { useState } from 'react';
 
 function HomeworkDetail(){
     const { id } = useParams();
+    const [grade, setGrade] = useState('');
     
     const fakeStudents = [{
         name: "Edoardo",
@@ -17,11 +19,16 @@ function HomeworkDetail(){
 const fakeHomework = {
     id: id,
     question: "quanto fa 4+4",
-    answer: "Fa 8!",
-    state: "close",
-    score: 30.0,
+    answer: "8",
+    state: "open",
+    score: null,
     group: fakeStudents
 }
+
+const handleSubmit = (e) => {
+        e.preventDefault();
+        console.log("Voto: ", grade);
+};
 
 return(
     <>
@@ -82,7 +89,68 @@ return(
         </Row>
         </>
     ) : (
-        <Form>
+        <Form onSubmit={handleSubmit}>
+            <Row>
+                <Col sm={10} className="mb-3"><strong>Question:</strong></Col>
+                <Col>
+                    <strong>State:</strong>
+                    <span className="state-dot"
+                    style={{ backgroundColor: "green" }}>
+                </span>
+                </Col>
+            </Row>
+            <Row>
+                <Col className="mb-3">{fakeHomework.question}</Col>
+            </Row>
+            <Row>
+                <Col className="mb-3"><strong>Answer:</strong></Col>
+            </Row>
+            <Row>
+                <Col className="mb-3">{fakeHomework.answer
+                ? fakeHomework.answer
+                : <span className="text-danger">Not provided</span>}
+                </Col>
+            </Row>
+            <Row>
+                <Col className="mb-3"><strong>Group members:</strong></Col>
+            </Row>
+            <Row>
+                <ul className="ms-4">
+                    {fakeHomework.group.map((stud) => (
+                        <li>{stud.surname} {stud.name}</li>
+                    ))}
+                </ul>
+            </Row>
+            <hr className="dashed"/>
+            <FormGroup className="mb-3">
+                    <Form.Label><strong>Score:</strong></Form.Label>
+                    <Row className="align-items-center">
+                        <Col xs={8}>
+                            <Form.Control 
+                                type="number" 
+                                placeholder="Enter a grade" 
+                                min="0" 
+                                max="30" 
+                                required
+                                disabled={!fakeHomework.answer}
+                                title={!fakeHomework.answer ? "Cannot grade: waiting for student answer" : ""}
+                                value={grade}
+                                onChange={(e) => setGrade(e.target.value)}
+                            />
+                        </Col>
+                        <Col xs={4}>
+                            <Button 
+                                type="submit" 
+                                style={{ backgroundColor: 'var(--color-use)', color: 'black' }}
+                                disabled={!fakeHomework.answer}
+                                title={!fakeHomework.answer ? "Cannot grade: waiting for student answer" : "Click to submit grade"}
+                                className="w-100"
+                            >
+                                {fakeHomework.answer ? "Grade" : "Waiting for answer"}
+                            </Button>
+                        </Col>
+                    </Row>
+                </FormGroup> 
         </Form>
     )}
     </Container>

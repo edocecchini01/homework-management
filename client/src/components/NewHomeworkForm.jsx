@@ -24,7 +24,9 @@ function NewHomeworkForm() {
             alert("Select between 2 and 6 students!");
             return;
         }
-        // invia i dati
+        //invia i dati
+        console.log('Question:', question);
+        console.log('Selected Students:', selectedStudents);
     };
     
     return (
@@ -35,7 +37,14 @@ function NewHomeworkForm() {
             <Form onSubmit={handleSubmit}>
                 <Form.Group className="mb-3" controlId="formHomeworkQuestion">
                     <Form.Label><strong>Question:</strong></Form.Label>
-                    <Form.Control as="textarea" rows={3} placeholder="Enter the homework question" required />
+                    <Form.Control 
+                    as="textarea" 
+                    rows={3} 
+                    placeholder="Enter the homework question" 
+                    required 
+                    value={question}
+                    onChange={(e) => setQuestion(e.target.value)}
+                    />
                 </Form.Group>
                 <Form.Group className="mb-3" controlId="formHomeworkStudents">
                     <Form.Label><strong>Select students in the group:</strong></Form.Label>

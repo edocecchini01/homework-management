@@ -47,7 +47,7 @@ function NavHeader() {
         <Nav.Link as={Link} to="/" style={homeworksLinkStyle}>
         Homeworks
         </Nav.Link>
-        <Nav.Link as={Link} to="/class" className="ms-2" style={classLinkStyle}>Class</Nav.Link>
+        <Nav.Link as={Link} to="/students" className="ms-2" style={classLinkStyle}>Class</Nav.Link>
         </Nav>
         </Navbar.Collapse>
         </Container>
