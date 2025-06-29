@@ -1,15 +1,18 @@
 import { Button, Container, ListGroup } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
 
 function Home() {
+    const {user} = useAuth();
+
     const navigate = useNavigate();
   
     const handleNewHomework = () => {
         navigate('/new-homework');
     };
     const handleToGradeHomework = () => {
-        navigate('/homeworks?filter=toGrade');
+        navigate('/homeworks?filter=ready');
     };
     const handleAllHomework = () => {
         navigate('/homeworks');
@@ -17,7 +20,7 @@ function Home() {
 
     return (
         <>
-            <h2>Welcome back, utente</h2>
+            <h2>Welcome back, {user.name}</h2>
             <Container className="w-50 p-5 d-flex flex-column gap-3 rounded"
                 style={{ backgroundColor: 'var(--color-cont-l)' }}>
                 <h5 className="text-center mb-4">Manage homeworks: </h5>

@@ -3,14 +3,15 @@ POST http://localhost:3001/api/dev-create-user?secret=creeeeeeate
 Content-Type: application/json
 
 {
-  "name": "Mario",
-  "surname": "Rossi",
-  "email": "mario.rossi@email.com",
-  "password": "password123",
-  "role": "teacher"
+  "name": "Edoardo",
+  "surname": "Cecchini",
+  "email": "s339169@gmail.com",
+  "password": "dodo0001",
+  "role": "student"
 }
 
 ### LOGIN
+# @name login
 POST http://localhost:3001/api/sessions
 Content-Type: application/json
 

@@ -1,19 +1,21 @@
+import { useState, useEffect } from 'react';
 import HomeworkCard from './HomeworkCard';
 import { Container, Row, Col } from 'react-bootstrap';
 import { useSearchParams } from "react-router-dom";
+import API from '../API/API.mjs';
 
 function HomeworkList() {
-    const [searchParams] = useSearchParams();
-    const filter = searchParams.get("filter");
-    
-    const homeworks = [
-        { id: 1, question: 'What is React?', answer: 'A JavaScript library for building user interfaces.', state: 'open', score: null },
-        { id: 2, question: 'Explain the use of hooks in React.', answer: 'Hooks are functions that let you use state and other React features without writing a class.', state: 'close', score: 8 },
-        { id: 3, question: 'What is the purpose of Redux?', answer: 'Redux is a predictable state container for JavaScript apps.', state: 'open', score: null },
-        { id: 4, question: 'Describe the lifecycle methods in React.', answer: '', state: 'close', score: 10 },
-    ];
+  const [searchParams] = useSearchParams();
+  const filter = searchParams.get("filter");
+  const [homeworks, setHomeworks] = useState([]);
 
-    //se filter è uguale a toGrade faccio una chimata diversa al db
+  useEffect(() => {
+  const getHomeworks = async () => {
+    const homeworks = await API.getHomeworks();
+    setHomeworks(homeworks);
+  };
+    getHomeworks();
+  }, []);
 
   return (
     <>

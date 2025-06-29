@@ -1,5 +1,6 @@
 import { Navbar, Nav, Container } from 'react-bootstrap';
 import { Link, useLocation } from 'react-router-dom';
+import { LogoutButton } from './AuthComponents';
 
 function NavHeader() {
     const location = useLocation();
@@ -48,6 +49,9 @@ function NavHeader() {
         Homeworks
         </Nav.Link>
         <Nav.Link as={Link} to="/students" className="ms-2" style={classLinkStyle}>Class</Nav.Link>
+        </Nav>
+        <Nav className="ms-auto">
+            <LogoutButton />
         </Nav>
         </Navbar.Collapse>
         </Container>

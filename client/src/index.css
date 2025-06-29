@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Jersey+15&display=swap');
+
 :root {  
   --color-background: #FFFEEF;
   --color-cont: #A1CCD1;
@@ -72,4 +74,9 @@ hr.dashed {
   font-weight: bold;
   min-width: 32px;
   text-align: center;
+}
+
+.jersey-font {
+  font-family: 'Jersey 15', cursive;
+  font-size: 6rem;
 }

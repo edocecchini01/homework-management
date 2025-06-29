@@ -94,7 +94,7 @@ function StudentList(){
                         </button>
                     </Col>
                 </Row>
-                {sortedStudents.map((student) =>   // Aggiunta key e rimossa parentesi extra
+                {sortedStudents.map((student) =>
                     <Row key={student.id}>
                         <StudentItem student={student}/>
                     </Row>
