@@ -1,37 +1,67 @@
-import React, { useState } from 'react';
-import { Container, Form, Button } from 'react-bootstrap';
+import React, { useState, useEffect } from 'react';
+import { Container, Form, Button, Alert } from 'react-bootstrap';
+import API from '../API/API.mjs';
 
 function NewHomeworkForm() {
+    const [students, setStudents] = useState([]);
     const [question, setQuestion] = useState('');
     const [selectedStudents, setSelectedStudents] = useState([]);
-    
-    const students = [
-        { id: 1, name: 'Cecchini Edoardo' },
-        { id: 2, name: 'Rossi Mario' },
-        { id: 3, name: 'Bianchi Luigi' },
-        { id: 4, name: 'Verdi Anna' },
-        { id: 5, name: 'Neri Paolo' },
-        { id: 6, name: 'Cecchini Edoardo' },
-        { id: 7, name: 'Rossi Mario' },
-        { id: 8, name: 'Bianchi Luigi' },
-        { id: 9, name: 'Verdi Anna' },
-        { id: 10, name: 'Neri Paolo' }
-    ];
 
-    const handleSubmit = (e) => {
+    const [alert, setAlert] = useState({ show: false, type: '', message: '' });
+
+    useEffect(() => {
+        const getStudents = async () => {
+            const students = await API.getStudents();
+            setStudents(students);
+        };
+        getStudents();
+    }, []);
+
+    const showAlert = (type, message) => {
+        setAlert({ show: true, type, message });
+    };
+
+    const handleCloseAlert = () => {
+        setAlert({ show: false, type: '', message: '' });
+    };
+
+    const handleSubmit = async (e) => {
         e.preventDefault();
+        
         if (selectedStudents.length < 2 || selectedStudents.length > 6) {
-            alert("Select between 2 and 6 students!");
+            showAlert('danger', 'Select between 2 and 6 students!');
             return;
         }
-        //invia i dati
-        console.log('Question:', question);
-        console.log('Selected Students:', selectedStudents);
+
+        try {
+            await API.createHomework(question, selectedStudents);
+            showAlert('success', 'Homework created successfully!');
+            
+            setQuestion('');
+            setSelectedStudents([]);
+            
+        } catch (err) {
+            showAlert('danger', `${err.error || err}`);
+        }
     };
+
+    if (!students) {
+        return <div>Loading...</div>;
+    }
     
     return (
         <>
             <h2>Create a new homework: </h2>
+            {alert.show && (
+                <Alert 
+                    variant={alert.type} 
+                    dismissible 
+                    onClose={handleCloseAlert}
+                    className="my-3"
+                >
+                    {alert.message}
+                </Alert>
+            )}
             <Container className="w-50 p-5 d-flex flex-column gap-3 rounded"
             style={{ backgroundColor: 'var(--color-cont-l)' }}>
             <Form onSubmit={handleSubmit}>
@@ -74,7 +104,7 @@ function StudentsPool({ students, selectedStudents, setSelectedStudents }) {
                 <Form.Check
                     key={student.id}
                     type="checkbox"
-                    label={student.name}
+                    label={`${student.surname} ${student.name}`}
                     value={student.id}
                     checked={selectedStudents.includes(student.id)}
                     onChange={(e) => {

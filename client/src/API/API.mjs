@@ -13,6 +13,80 @@ const getHomeworks = async () => {
     return homeworksJson.map(h => new Homework(h.id, h.question, h.answer, h.state, h.score));
   }
   else
+  throw new Error("Internal server error");
+}
+
+// GET /api/homeworks/ready
+const getReadyHomeworks = async () => {
+  const response = await fetch(SERVER_URL + "/api/homeworks/ready", {
+    credentials: 'include'
+  });
+  if(response.ok) {
+    const homeworksJson = await response.json();
+    return homeworksJson.map(h => new Homework(h.id, h.question, h.answer, h.state, h.score));
+  }
+  else
+  throw new Error("Internal server error");
+}
+
+// GET /api/homeworks/<id>
+const getHomework = async (homeworkId) => {
+  const response = await fetch(`${SERVER_URL}/api/homeworks/${homeworkId}`, {
+    credentials: 'include'
+  });
+  if(response.ok) {
+    const homeworkJson = await response.json();
+    // Se la risposta contiene anche il gruppo:
+    return {
+      ...new Homework(
+        homeworkJson.id,
+        homeworkJson.question,
+        homeworkJson.answer,
+        homeworkJson.state,
+        homeworkJson.score,
+        homeworkJson.teacherId
+      ),
+      group: homeworkJson.group
+    };
+  }
+  else
+  throw new Error("Internal server error");
+}
+
+// POST /api/homeworks
+const createHomework = async (question, studentsIds) => {
+  const response = await fetch(SERVER_URL + "/api/homeworks", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      question,
+      studentsIds
+    }),
+    credentials: 'include'
+  });
+  
+  if (!response.ok) {
+    const errMessage = await response.json();
+    throw errMessage;
+  }
+  return null;
+}
+
+// GET /api/students
+const getStudents = async () => {
+  const response = await fetch(SERVER_URL + "/api/students", {
+    credentials: 'include'
+  });
+  if(response.ok) {
+    const studentsJson = await response.json();
+    return studentsJson.map(s => ({
+      id: s.id,
+      name: s.name,
+      surname: s.surname,
+      email: s.email
+    }));
+  }
+  else
     throw new Error("Internal server error");
 }
 
@@ -57,5 +131,5 @@ const logOut = async() => {
     return null;
 }
 
-const API = { logIn, getUserInfo, logOut, getHomeworks };
+const API = { logIn, getUserInfo, logOut, getHomeworks, getReadyHomeworks, getHomework, createHomework, getStudents };
 export default API;

@@ -61,7 +61,7 @@ router.get('/homeworks/ready', isTeacher, async (req, res) => {
   }
 });
 
-// GET /api/homeworks/<id>
+// GET /api/homeworks/<id> MODIFCA NEL README
 router.get('/homeworks/:id', isLoggedIn, async (req, res) => {
   try {
     const homework = await getHomeworkById(req.params.id);

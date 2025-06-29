@@ -11,7 +11,12 @@ function HomeworkList() {
 
   useEffect(() => {
   const getHomeworks = async () => {
-    const homeworks = await API.getHomeworks();
+    let homeworks;
+    if(filter === "ready"){
+      homeworks = await API.getReadyHomeworks();
+    }else{
+      homeworks = await API.getHomeworks();
+    }
     setHomeworks(homeworks);
   };
     getHomeworks();

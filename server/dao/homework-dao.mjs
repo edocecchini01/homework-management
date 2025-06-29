@@ -89,17 +89,37 @@ export const listReadyHomeworks = (teacherId) => {
     });
 }
 
-//get an homework given its id
+//get an homework given its id DA FIXARE NEL README AGGIUNGI GRUPPO
 export const getHomeworkById = (id) => {
     return new Promise((resolve, reject) => {
-        const sql = 'SELECT * FROM homework WHERE id = ?';
-        db.get(sql, [id], (err, row) => {
-            if (err){ 
+        const sqlHomework = 'SELECT * FROM homework WHERE id = ?';
+        db.get(sqlHomework, [id], (err, row) => {
+            if (err) {
                 reject(err);
-            }else if(row === undefined){
-                resolve({error: "Homework not available, check the inserted id."});
-            }else{ 
-                resolve(new Homework(row.id, row.question, row.answer, row.state, row.score, row.teacherId));
+            } else if (row === undefined) {
+                resolve({ error: "Homework not available, check the inserted id." });
+            } else {
+                const sqlGroup = `
+                    SELECT u.id, u.name, u.surname
+                    FROM student_homework sh
+                    JOIN user u ON sh.studentId = u.id
+                    WHERE sh.homeworkId = ?
+                `;
+                db.all(sqlGroup, [id], (err, students) => {
+                    if (err) {
+                        reject(err);
+                    } else {
+                        const homework = {
+                            id: row.id,
+                            question: row.question,
+                            answer: row.answer,
+                            state: row.state,
+                            score: row.score,
+                            group: students
+                        };
+                        resolve(homework);
+                    }
+                });
             }
         });
     });

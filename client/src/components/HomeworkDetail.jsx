@@ -1,41 +1,38 @@
 import { Container, Form, Row, Col, FormGroup, Button } from "react-bootstrap";
 import { useParams } from "react-router-dom";
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import API from "../API/API.mjs";
 
 function HomeworkDetail(){
     const { id } = useParams();
-    const [grade, setGrade] = useState('');
     
-    const fakeStudents = [{
-        name: "Edoardo",
-        surname: "Cecchini"
-    },
-    {
-        name: "Mario",
-        surname: "Rossi"
-    }
-]
+    const [homework, setHomework] = useState({}); 
+    const [grade, setGrade] = useState('');
 
-const fakeHomework = {
-    id: id,
-    question: "quanto fa 4+4",
-    answer: "8",
-    state: "open",
-    score: null,
-    group: fakeStudents
-}
+
+    useEffect(() => {
+        const getHomework = async () => {
+            const homework = await API.getHomework(id);
+            setHomework(homework);
+        };
+        getHomework();
+    }, [id]);
 
 const handleSubmit = (e) => {
         e.preventDefault();
         console.log("Voto: ", grade);
 };
 
+if (!homework || !homework.group) {
+  return <div>Loading...</div>;
+}
+
 return(
     <>
     <h2>Homework details: </h2>
     <Container className="w-50 p-5 d-flex flex-column gap-3 rounded"
                 style={{ backgroundColor: 'var(--color-cont-l)' }}>
-    {fakeHomework.state === "close" ? (
+    {homework.state === "close" ? (
         <>
         <Row>
             <Col sm={10}><strong>Question:</strong></Col>
@@ -47,20 +44,20 @@ return(
             </Col>
         </Row>
         <Row>
-            <Col>{fakeHomework.question}</Col>
+            <Col>{homework.question}</Col>
         </Row>
         <Row>
             <Col><strong>Answer:</strong></Col>
         </Row>
         <Row>
-            <Col>{fakeHomework.answer}</Col>
+            <Col>{homework.answer}</Col>
         </Row>
         <Row>
             <Col><strong>Group members:</strong></Col>
         </Row>
         <Row>
             <ul className="ms-4">
-                {fakeHomework.group.map((stud) => (
+                {homework.group.map((stud) => (
                     <li>{stud.surname} {stud.name}</li>
                 ))}
             </ul>
@@ -71,18 +68,18 @@ return(
                 <h5>Score:</h5>
             </Col>
             <Col xs="auto">
-                {fakeHomework.score === 30 ? (
+                {homework.score === 30 ? (
                     <span className="badge bg-warning text-dark fs-4 px-4 py-2">
-                        {fakeHomework.score} / 30
+                        {homework.score} / 30
                         <i className="bi bi-trophy-fill ms-3"></i>
                     </span>
-                ) : fakeHomework.score > 18 ? (
+                ) : homework.score > 18 ? (
                     <span className="badge bg-success fs-4 px-4 py-2">
-                        {fakeHomework.score} / 30
+                        {homework.score} / 30
                     </span>
                 ) : (
                     <span className="badge bg-danger fs-4 px-4 py-2">
-                        {fakeHomework.score} / 30
+                        {homework.score} / 30
                     </span>
                 )}
             </Col>
@@ -100,14 +97,14 @@ return(
                 </Col>
             </Row>
             <Row>
-                <Col className="mb-3">{fakeHomework.question}</Col>
+                <Col className="mb-3">{homework.question}</Col>
             </Row>
             <Row>
                 <Col className="mb-3"><strong>Answer:</strong></Col>
             </Row>
             <Row>
-                <Col className="mb-3">{fakeHomework.answer
-                ? fakeHomework.answer
+                <Col className="mb-3">{homework.answer
+                ? homework.answer
                 : <span className="text-danger">Not provided</span>}
                 </Col>
             </Row>
@@ -116,7 +113,7 @@ return(
             </Row>
             <Row>
                 <ul className="ms-4">
-                    {fakeHomework.group.map((stud) => (
+                    {homework.group.map((stud) => (
                         <li>{stud.surname} {stud.name}</li>
                     ))}
                 </ul>
@@ -132,8 +129,8 @@ return(
                                 min="0" 
                                 max="30" 
                                 required
-                                disabled={!fakeHomework.answer}
-                                title={!fakeHomework.answer ? "Cannot grade: waiting for student answer" : ""}
+                                disabled={!homework.answer}
+                                title={!homework.answer ? "Cannot grade: waiting for student answer" : ""}
                                 value={grade}
                                 onChange={(e) => setGrade(e.target.value)}
                             />
@@ -142,11 +139,11 @@ return(
                             <Button 
                                 type="submit" 
                                 style={{ backgroundColor: 'var(--color-use)', color: 'black' }}
-                                disabled={!fakeHomework.answer}
-                                title={!fakeHomework.answer ? "Cannot grade: waiting for student answer" : "Click to submit grade"}
+                                disabled={!homework.answer}
+                                title={!homework.answer ? "Cannot grade: waiting for student answer" : "Click to submit grade"}
                                 className="w-100"
                             >
-                                {fakeHomework.answer ? "Grade" : "Waiting for answer"}
+                                {homework.answer ? "Grade" : "Waiting for answer"}
                             </Button>
                         </Col>
                     </Row>
