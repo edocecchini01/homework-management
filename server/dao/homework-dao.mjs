@@ -115,6 +115,7 @@ export const getHomeworkById = (id) => {
                             answer: row.answer,
                             state: row.state,
                             score: row.score,
+                            teacherId: row.teacherId,
                             group: students
                         };
                         resolve(homework);

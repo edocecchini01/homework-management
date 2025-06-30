@@ -28,7 +28,9 @@ function HomeworkCard({ id, question, answer, state, score }) {
         {answer && answer.length > 100 ? (
           <Card.Text>{answer.substring(0, 100)}...</Card.Text>
         ) : (
-          <Card.Text>{answer || 'Not provided'}</Card.Text>
+          <Card.Text className={!answer ? "text-danger" : ""}>
+            {answer || 'Not provided'}
+          </Card.Text>
         )}
       </Card.Body>
       <Card.Footer className="text-muted">

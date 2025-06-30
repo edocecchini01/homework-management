@@ -90,6 +90,82 @@ const getStudents = async () => {
     throw new Error("Internal server error");
 }
 
+// PATCH /api/homeworks/<id>/score
+const gradeHomework = async (homeworkId, score) => {
+  const response = await fetch(`${SERVER_URL}/api/homeworks/${homeworkId}/score`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({score}),
+    credentials: 'include'
+  });
+  
+  if (!response.ok) {
+    const errMessage = await response.json();
+    throw errMessage;
+  }
+  return null;
+}
+
+// GET /api/students/stats
+const getStudentsStats = async () => {
+  const response = await fetch(SERVER_URL + "/api/students/stats", {
+    credentials: 'include'
+  });
+  if(response.ok) {
+    const statsJson = await response.json();
+    return statsJson.map(s => ({
+      id: s.id,
+      name: s.name,
+      surname: s.surname,
+      email: s.email,
+      openHomeworks: s.openHomeworks,
+      closeHomeworks: s.closeHomeworks,
+      averageScore: s.averageScore
+    }));
+  }
+  else
+    throw new Error("Internal server error");
+}
+
+// GET /api/students/<id>/homeworks
+const getOpenHomeworks = async (studentId) => {
+  const response = await fetch(`${SERVER_URL}/api/students/${studentId}/homeworks`, {
+    credentials: 'include'
+  });
+  
+  if (response.ok) {
+    const homeworksJson = await response.json();
+    return homeworksJson.map(h => ({
+      id: h.id,
+      question: h.question,
+      answer: h.answer,
+      state: "open",
+      score: null,
+      teacherName: h.teacherName,
+      teacherSurname: h.teacherSurname
+    }));
+  } else {
+    const errMessage = await response.json();
+    throw errMessage;
+  }
+}
+
+// PATCH /api/homeworks/<id>/answer
+const answerHomework = async (homeworkId, answer) => {
+  const response = await fetch(`${SERVER_URL}/api/homeworks/${homeworkId}/answer`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({answer}),
+    credentials: 'include'
+  });
+  
+  if (!response.ok) {
+    const errMessage = await response.json();
+    throw errMessage;
+  }
+  return null;
+}
+
 // auth
 const logIn = async (credentials) => {
   const response = await fetch(SERVER_URL + '/api/sessions', {
@@ -131,5 +207,5 @@ const logOut = async() => {
     return null;
 }
 
-const API = { logIn, getUserInfo, logOut, getHomeworks, getReadyHomeworks, getHomework, createHomework, getStudents };
+const API = { logIn, getUserInfo, logOut, getHomeworks, getReadyHomeworks, getHomework, createHomework, getStudents, gradeHomework, getStudentsStats, getOpenHomeworks, answerHomework };
 export default API;

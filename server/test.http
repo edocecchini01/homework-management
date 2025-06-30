@@ -3,10 +3,10 @@ POST http://localhost:3001/api/dev-create-user?secret=creeeeeeate
 Content-Type: application/json
 
 {
-  "name": "Edoardo",
-  "surname": "Cecchini",
-  "email": "s339169@gmail.com",
-  "password": "dodo0001",
+  "name": "Nino",
+  "surname": "La Capra",
+  "email": "ninonino@gmail.com",
+  "password": "sbirro10",
   "role": "student"
 }
 

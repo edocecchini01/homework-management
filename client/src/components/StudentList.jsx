@@ -1,11 +1,17 @@
 import { Container, Row, Col, Form, Card } from 'react-bootstrap';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
+import API from '../API/API.mjs';
 
 function StudentList(){
-    const students = [
-        { id: 1, name: "Edoardo", surname: "Cecchini", email: "s339169@studenti.polito.it", openHomeworks: 5, closeHomeworks: 20, averageScore: 27.5 },
-        { id: 2, name: "Mario", surname: "Rossi", email: "s221169@studenti.polito.it", openHomeworks: 3, closeHomeworks: 15, averageScore: 30 },
-    ]
+    const [students, setStudents] = useState([]);
+
+    useEffect(() => {
+        const getStudentsStats = async () => {
+            const students = await API.getStudentsStats();
+            setStudents(students);
+        };
+        getStudentsStats();
+    }, []);
 
     const [filterType, setFilterType] = useState('alp');
     const [sortOrder, setSortOrder] = useState('asc');

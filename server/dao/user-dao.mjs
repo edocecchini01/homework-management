@@ -39,19 +39,19 @@ export const getStudentsStats = (teacherId) => {
                 h.id AS homeworkId,
                 h.state,
                 h.score,
+                h.teacherId,
                 (
                     SELECT COUNT(*) 
                     FROM student_homework sh2 
                     WHERE sh2.homeworkId = h.id
                 ) AS groupSize
             FROM user u
-            JOIN student_homework sh ON u.id = sh.studentId
-            JOIN homework h ON sh.homeworkId = h.id
+            LEFT JOIN student_homework sh ON u.id = sh.studentId
+            LEFT JOIN homework h ON sh.homeworkId = h.id
             WHERE u.role = 'student'
-            AND h.teacherId = ?
             ORDER BY u.surname, u.name, h.id
         `;
-        db.all(sql, [teacherId], (err, rows) => {
+        db.all(sql, [], (err, rows) => {
             if (err) return reject(err);
             
             //create the stats
@@ -69,12 +69,17 @@ export const getStudentsStats = (teacherId) => {
                         averageScore: 0
                     };
                 }
-                if (row.state === "open") stats[row.studentId].openHomeworks++;
-                if (row.state === "close"){
-                    stats[row.studentId].closeHomeworks++;
-                    if (row.score !== null){
-                        const weightScore = row.score * (1/row.groupSize);
-                        stats[row.studentId].averageScore += weightScore;
+                
+                if (row.teacherId === teacherId) {
+                    if (row.state === "open") {
+                        stats[row.studentId].openHomeworks++;
+                    }
+                    if (row.state === "close") {
+                        stats[row.studentId].closeHomeworks++;
+                        if (row.score !== null) {
+                            const weightScore = row.score * (1/row.groupSize);
+                            stats[row.studentId].averageScore += weightScore;
+                        }
                     }
                 }
             }

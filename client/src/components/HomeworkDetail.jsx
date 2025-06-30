@@ -1,27 +1,89 @@
-import { Container, Form, Row, Col, FormGroup, Button } from "react-bootstrap";
+import { Container, Form, Row, Col, FormGroup, Button, Alert } from "react-bootstrap";
 import { useParams } from "react-router-dom";
 import { useState, useEffect } from 'react';
+import { useAuth } from "../contexts/AuthContext";
 import API from "../API/API.mjs";
 
 function HomeworkDetail(){
+    const {user} = useAuth();
     const { id } = useParams();
     
     const [homework, setHomework] = useState({}); 
     const [grade, setGrade] = useState('');
+    const [answer, setAnswer] = useState('');
+
+    const [alert, setAlert] = useState({ show: false, type: '', message: '' });
 
 
     useEffect(() => {
         const getHomework = async () => {
             const homework = await API.getHomework(id);
             setHomework(homework);
+            
+            if (user.role === "student" && homework.answer) {
+                setAnswer(homework.answer);
+            }
         };
         getHomework();
     }, [id]);
 
-const handleSubmit = (e) => {
-        e.preventDefault();
-        console.log("Voto: ", grade);
-};
+    const showAlert = (type, message) => {
+        setAlert({ show: true, type, message });
+    };
+
+    const handleCloseAlert = () => {
+        setAlert({ show: false, type: '', message: '' });
+    };
+
+    const handleSubmit = async (e) => {
+            e.preventDefault();
+            
+            if(user.role === "teacher"){
+                if (user.id !== homework.teacherId) {
+                    showAlert('danger', 'No permission to grade other teachers homeworks');
+                    return;
+                }
+    
+                try {
+                    await API.gradeHomework(id,grade);
+                    showAlert('success', 'Homework graded successfully!');
+                
+                    setHomework(prevHomework => ({
+                        ...prevHomework,
+                        state: "close",
+                        score: grade
+                    }));
+                
+                } catch (err) {
+                    showAlert('danger', `${err.error || err}`);
+                }
+            }
+
+            if(user.role === "student"){
+                const isInGroup = homework.group.some(stud => stud.id === user.id);
+                if(!isInGroup){
+                    showAlert('danger', 'You can not answer to other students homework!');
+                    return;
+                }
+                if(answer === homework.answer){
+                    showAlert('warning', 'Change the answer to modify it!');
+                    return;
+                }
+
+                try {
+                    await API.answerHomework(id,answer);
+                    showAlert('success', 'Homework response provided successfully!');
+                
+                    setHomework(prevHomework => ({
+                        ...prevHomework,
+                        answer: answer
+                    }));
+                
+                } catch (err) {
+                    showAlert('danger', `${err.error || err}`);
+                }
+            }
+    };
 
 if (!homework || !homework.group) {
   return <div>Loading...</div>;
@@ -30,6 +92,16 @@ if (!homework || !homework.group) {
 return(
     <>
     <h2>Homework details: </h2>
+    {alert.show && (
+        <Alert 
+            variant={alert.type} 
+            dismissible 
+            onClose={handleCloseAlert}
+            className="my-3"
+        >
+            {alert.message}
+        </Alert>
+    )}
     <Container className="w-50 p-5 d-flex flex-column gap-3 rounded"
                 style={{ backgroundColor: 'var(--color-cont-l)' }}>
     {homework.state === "close" ? (
@@ -58,7 +130,7 @@ return(
         <Row>
             <ul className="ms-4">
                 {homework.group.map((stud) => (
-                    <li>{stud.surname} {stud.name}</li>
+                    <li key={stud.id}>{stud.surname} {stud.name}</li>
                 ))}
             </ul>
         </Row>
@@ -99,27 +171,58 @@ return(
             <Row>
                 <Col className="mb-3">{homework.question}</Col>
             </Row>
-            <Row>
-                <Col className="mb-3"><strong>Answer:</strong></Col>
-            </Row>
-            <Row>
-                <Col className="mb-3">{homework.answer
-                ? homework.answer
-                : <span className="text-danger">Not provided</span>}
-                </Col>
-            </Row>
+            {user.role === "teacher" ? (
+            <>
+                <Row>
+                    <Col className="mb-3"><strong>Answer:</strong></Col>
+                </Row>
+                <Row>
+                    <Col className="mb-3">{homework.answer
+                    ? homework.answer
+                    : <span className="text-danger">Not provided</span>}
+                    </Col>
+                </Row>
+            </>
+            ) : (
+            <>
+                <Form.Group className="mb-3" controlId="formHomeworkQuestion">
+                    <Form.Label className="mb-3"><strong>Answer:</strong></Form.Label>
+                        <Form.Control 
+                            as="textarea" 
+                            rows={3} 
+                            placeholder="Enter the answer to the question" 
+                            required 
+                            value={answer}
+                            onChange={(e) => setAnswer(e.target.value)}
+                        />
+                </Form.Group>
+                <Button type="submit" style={{ backgroundColor: 'var(--color-use)', color: 'black' }} className="mb-3">
+                    {answer
+                        ? (<><i className="bi bi-pencil-square"></i> Modify answer</>)
+                        : (<><i className="bi bi-check2-square"></i> Answer</>)
+                    }
+                </Button>
+            </>
+            )}
             <Row>
                 <Col className="mb-3"><strong>Group members:</strong></Col>
             </Row>
             <Row>
                 <ul className="ms-4">
                     {homework.group.map((stud) => (
-                        <li>{stud.surname} {stud.name}</li>
+                        <li key={stud.id}>{stud.surname} {stud.name}</li>
                     ))}
                 </ul>
             </Row>
+            {user.role === "student" && (
+            <Row>
+                <Col><strong>Teacher:</strong></Col>
+                <Col>{homework.teacherName} {homework.teacherSurname}</Col>
+            </Row>
+            )}
             <hr className="dashed"/>
-            <FormGroup className="mb-3">
+            {user.role === "teacher" ? (
+                <FormGroup className="mb-3">
                     <Form.Label><strong>Score:</strong></Form.Label>
                     <Row className="align-items-center">
                         <Col xs={8}>
@@ -148,6 +251,9 @@ return(
                         </Col>
                     </Row>
                 </FormGroup> 
+            ) : (
+                <h3 className="text-center mt-4">Not evaluated yet</h3>
+            )}
         </Form>
     )}
     </Container>

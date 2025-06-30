@@ -3,8 +3,11 @@ import HomeworkCard from './HomeworkCard';
 import { Container, Row, Col } from 'react-bootstrap';
 import { useSearchParams } from "react-router-dom";
 import API from '../API/API.mjs';
+import { useAuth } from '../contexts/AuthContext';
 
 function HomeworkList() {
+  const {user} = useAuth();
+
   const [searchParams] = useSearchParams();
   const filter = searchParams.get("filter");
   const [homeworks, setHomeworks] = useState([]);
@@ -12,15 +15,20 @@ function HomeworkList() {
   useEffect(() => {
   const getHomeworks = async () => {
     let homeworks;
-    if(filter === "ready"){
-      homeworks = await API.getReadyHomeworks();
-    }else{
-      homeworks = await API.getHomeworks();
+    if(user && user.role === "teacher"){
+      if(filter === "ready"){
+        homeworks = await API.getReadyHomeworks();
+      }else{
+        homeworks = await API.getHomeworks();
+      }
+    } else if(user && user.role === "student") {
+      homeworks = await API.getOpenHomeworks(user.id);
     }
-    setHomeworks(homeworks);
+    if(homeworks) setHomeworks(homeworks);
+    console.log(homeworks);
   };
     getHomeworks();
-  }, []);
+  }, [user, filter]);
 
   return (
     <>
