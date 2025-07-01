@@ -89,6 +89,19 @@ if (!homework || !homework.group) {
   return <div>Loading...</div>;
 }
 
+if(user.role === "teacher"){
+    if (user.id !== homework.teacherId) {
+        return <p className="jersey-font-small ms-4 mt-4">Not authorized: other teacher's homework!</p>;
+    }
+}
+
+if(user.role === "student"){
+    const isInGroup = homework.group.some(stud => stud.id === user.id);
+    if(!isInGroup){
+        return <p className="jersey-font-small ms-4 mt-4">Not authorized: other student's homework!</p>;
+    }
+}
+
 return(
     <>
     <h3 className='ms-4'>Homework details: </h3>
