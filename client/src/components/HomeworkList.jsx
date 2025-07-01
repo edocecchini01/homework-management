@@ -7,12 +7,13 @@ import { useAuth } from '../contexts/AuthContext';
 
 function HomeworkList() {
   const {user} = useAuth();
-
   const [searchParams] = useSearchParams();
   const filter = searchParams.get("filter");
   const [homeworks, setHomeworks] = useState([]);
+  const [avgScore, setAvgScore] = useState(0);
 
   useEffect(() => {
+
   const getHomeworks = async () => {
     let homeworks;
     if(user && user.role === "teacher"){
@@ -22,17 +23,23 @@ function HomeworkList() {
         homeworks = await API.getHomeworks();
       }
     } else if(user && user.role === "student") {
-      homeworks = await API.getOpenHomeworks(user.id);
+        if(filter === "close"){
+          const res = await API.getClosedHomeworks(user.id);
+          homeworks = res.homeworks;
+          const score = res.averageScore;
+          setAvgScore(score);
+        }else{
+          homeworks = await API.getOpenHomeworks(user.id);
+        }
     }
     if(homeworks) setHomeworks(homeworks);
-    console.log(homeworks);
   };
     getHomeworks();
   }, [user, filter]);
 
   return (
     <>
-    <h2>Homeworks list: </h2>
+    {filter === "close" ? <StudentOverview name={user.name} score={avgScore} /> : <h3 className='ms-4'>Homeworks list: </h3>}
     <Container className="mt-5">
       <Row>
         {homeworks.map((hw) => (
@@ -48,6 +55,22 @@ function HomeworkList() {
         ))}
       </Row>
     </Container>
+    </>
+  );
+}
+
+function StudentOverview({ name, score }) {
+  return (
+    <>
+      <h3 className='ms-4'>{name}'s overview:</h3>
+      <div className="score-card">
+        <p className="score-label">Average score: </p>
+        <div className="score-circle">
+          <span className="score-number">{score}</span>
+        </div>
+      </div>
+      <hr className="dashed" />
+      <h5 className="text-center mt-5">All the homeworks:</h5>
     </>
   );
 }

@@ -1,36 +1,17 @@
 import { Navbar, Nav, Container } from 'react-bootstrap';
 import { Link, useLocation } from 'react-router-dom';
 import { LogoutButton } from './AuthComponents';
+import { useAuth } from '../contexts/AuthContext';
 
 function NavHeader() {
     const location = useLocation();
     const currentPath = location.pathname;
+    const {user} = useAuth();
     
-    const isActive = (path) => currentPath === path;
-    
-    const homeworksLinkStyle = isActive("/")
-    ? {
-        backgroundColor: 'var(--color-use)',
-        fontWeight: 'bold',
-        color: 'white'
-    }
-    : {
-        backgroundColor: 'transparent',
-        fontWeight: 'normal',
-        color: 'black'
-    };
+    const isActive = (prefix) => currentPath.startsWith(prefix);
 
-    const classLinkStyle = isActive("/class")
-    ? {
-        backgroundColor: 'var(--color-use)',
-        fontWeight: 'bold',
-        color: 'white'
-    }
-    : {
-        backgroundColor: 'transparent',
-        fontWeight: 'normal',
-        color: 'black'
-    };
+    const isHomeworksActive = isActive("/") && !isActive("/students");
+    const isClassActive = isActive("/students");
     
     return (
         <Navbar expand="lg" fixed="top" 
@@ -45,10 +26,14 @@ function NavHeader() {
         <Navbar.Toggle aria-controls="basic-navbar-nav"/>
         <Navbar.Collapse id="basic-navbar-nav">
         <Nav className="ms-0">
-        <Nav.Link as={Link} to="/" style={homeworksLinkStyle}>
+        <Nav.Link as={Link} to="/" className={isHomeworksActive ? "nav-link-active" : "nav-link-inactive"}>
         Homeworks
         </Nav.Link>
-        <Nav.Link as={Link} to="/students" className="ms-2" style={classLinkStyle}>Class</Nav.Link>
+        {user.role === "teacher" && (
+            <Nav.Link as={Link} to="/students" className={isClassActive ? "nav-link-active ms-2" : "nav-link-inactive ms-2"}>
+                Class
+            </Nav.Link>
+        )}
         </Nav>
         <Nav className="ms-auto">
             <LogoutButton />

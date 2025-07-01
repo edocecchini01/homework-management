@@ -166,6 +166,32 @@ const answerHomework = async (homeworkId, answer) => {
   return null;
 }
 
+// GET /api/students/<id>/homeworks/stats
+const getClosedHomeworks = async (studentId) => {
+  const response = await fetch(`${SERVER_URL}/api/students/${studentId}/homeworks/stats`, {
+    credentials: 'include'
+  });
+  
+  if (response.ok) {
+    const statsJson = await response.json();
+    return {
+      homeworks: statsJson.homeworks.map(h => ({
+        id: h.id,
+        question: h.question,
+        answer: h.answer,
+        state: "closed",
+        score: h.score,
+        teacherName: h.teacherName,
+        teacherSurname: h.teacherSurname
+      })),
+      averageScore: statsJson.averageScore
+    };
+  } else {
+    const errMessage = await response.json();
+    throw errMessage;
+  }
+}
+
 // auth
 const logIn = async (credentials) => {
   const response = await fetch(SERVER_URL + '/api/sessions', {
@@ -207,5 +233,5 @@ const logOut = async() => {
     return null;
 }
 
-const API = { logIn, getUserInfo, logOut, getHomeworks, getReadyHomeworks, getHomework, createHomework, getStudents, gradeHomework, getStudentsStats, getOpenHomeworks, answerHomework };
+const API = { logIn, getUserInfo, logOut, getHomeworks, getReadyHomeworks, getHomework, createHomework, getStudents, gradeHomework, getStudentsStats, getOpenHomeworks, answerHomework, getClosedHomeworks };
 export default API;

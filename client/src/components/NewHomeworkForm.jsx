@@ -51,7 +51,7 @@ function NewHomeworkForm() {
     
     return (
         <>
-            <h2>Create a new homework: </h2>
+            <h3 className='ms-4'>Create a new homework: </h3>
             {alert.show && (
                 <Alert 
                     variant={alert.type} 
@@ -62,6 +62,7 @@ function NewHomeworkForm() {
                     {alert.message}
                 </Alert>
             )}
+            <div className="main-wrapper">
             <Container className="w-50 p-5 d-flex flex-column gap-3 rounded"
             style={{ backgroundColor: 'var(--color-cont-l)' }}>
             <Form onSubmit={handleSubmit}>
@@ -93,6 +94,7 @@ function NewHomeworkForm() {
                 </Button>
             </Form>
             </Container>
+            </div>
         </>
     );
 }
