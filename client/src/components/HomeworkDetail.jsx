@@ -91,7 +91,7 @@ if (!homework || !homework.group) {
 
 return(
     <>
-    <h2>Homework details: </h2>
+    <h3 className='ms-4'>Homework details: </h3>
     {alert.show && (
         <Alert 
             variant={alert.type} 
@@ -102,6 +102,7 @@ return(
             {alert.message}
         </Alert>
     )}
+    <div className="main-wrapper">
     <Container className="w-50 p-5 d-flex flex-column gap-3 rounded"
                 style={{ backgroundColor: 'var(--color-cont-l)' }}>
     {homework.state === "close" ? (
@@ -257,6 +258,7 @@ return(
         </Form>
     )}
     </Container>
+    </div>
     </>
 );
 }

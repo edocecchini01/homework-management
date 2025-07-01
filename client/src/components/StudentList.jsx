@@ -55,8 +55,8 @@ function StudentList(){
   
     return(
         <>
-            <h2>Class:</h2>
-            <Container>
+            <h3 className='ms-4'>Class:</h3>
+            <Container className='mt-4'>
                 <Row className="mb-4" style={{ backgroundColor: 'var(--color-cont-l)'}}>
                     <Col><strong>Filters:</strong></Col>
                     <Col>
