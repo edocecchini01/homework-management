@@ -5,6 +5,7 @@ import NewHomeworkForm from "./components/NewHomeworkForm";
 import HomeworkList from "./components/HomeworkList";
 import HomeworkDetail from "./components/HomeworkDetail";
 import StudentList from "./components/StudentList";
+import NotFound from "./components/NotFound";
 import { LoginForm } from "./components/AuthComponents";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 
@@ -31,6 +32,7 @@ function AppContent() {
         <Route path="/homeworks" element={<HomeworkList />} />
         <Route path="/homeworks/:id" element={<HomeworkDetail />} />
         <Route path="/students" element={<StudentList />} />
+        <Route path="*" element={ <NotFound /> } />
       </Route>
     </Routes>
   );

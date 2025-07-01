@@ -20,7 +20,7 @@ function NavHeader() {
             color: 'var(--color-accent)'
         }}>
         <Container className="ms-4">
-        <Navbar.Brand as={Link} to="/">
+        <Navbar.Brand className="jersey-font-small" as={Link} to="/">
         Compiti
         </Navbar.Brand>
         <Navbar.Toggle aria-controls="basic-navbar-nav"/>
