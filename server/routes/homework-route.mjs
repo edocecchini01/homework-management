@@ -1,7 +1,7 @@
 import express, { response } from 'express';
 import {check, validationResult} from 'express-validator';
 import { checkPairsInGroup } from "../dao/user-dao.mjs";
-import { createHomework, getHomeworkById, gradeHomework, listOpenHomeworksOfAStudent, answerHomework, listHomeworks, listReadyHomeworks } from "../dao/homework-dao.mjs";
+import { createHomework, getHomeworkById, gradeHomework, listOpenHomeworksOfAStudent, answerHomework, listHomeworks } from "../dao/homework-dao.mjs";
 import { isStudent, isTeacher, isLoggedIn } from '../middleware/auth.mjs';
 
 const router = express.Router();
@@ -36,26 +36,14 @@ router.post('/homeworks',
   }
 });
 
-// GET /api/homeworks
+// GET /api/homeworks or GET /api/homeworks?filter=ready
 router.get('/homeworks', isTeacher, async (req, res) => {
   try {
     const teacherId = req.user?.id;
-    const homeworks = await listHomeworks(teacherId);
-    const hWithoutTeacher = homeworks.map(({ teacherId, ...rest }) => rest);
-    console.log(hWithoutTeacher);
-    res.json(hWithoutTeacher);
-  } catch (err) {
-    res.status(500).json({ error: 'Internal Server Error' });
-  }
-});
-
-// GET /api/homeworks/ready DA AGGIUNGERE NEL README
-router.get('/homeworks/ready', isTeacher, async (req, res) => {
-  try {
-    const teacherId = req.user?.id;
-    const homeworks = await listReadyHomeworks(teacherId);
-    const hWithoutTeacher = homeworks.map(({ teacherId, ...rest }) => rest);
-    res.json(hWithoutTeacher);
+    const filter = req.query.filter;
+    
+    const homeworks = await listHomeworks(teacherId, filter);
+    res.json(homeworks);
   } catch (err) {
     res.status(500).json({ error: 'Internal Server Error' });
   }

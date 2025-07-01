@@ -66,7 +66,8 @@ export const getStudentsStats = (teacherId) => {
                         email: row.email,
                         openHomeworks: 0,
                         closeHomeworks: 0,
-                        averageScore: 0
+                        totalWeightedScore: 0,
+                        totalWeight: 0
                     };
                 }
                 
@@ -77,8 +78,10 @@ export const getStudentsStats = (teacherId) => {
                     if (row.state === "close") {
                         stats[row.studentId].closeHomeworks++;
                         if (row.score !== null) {
-                            const weightScore = row.score * (1/row.groupSize);
-                            stats[row.studentId].averageScore += weightScore;
+                            const weight = (1/row.groupSize);
+                            const weightedScore = row.score * weight;
+                            stats[row.studentId].totalWeightedScore += weightedScore;
+                            stats[row.studentId].totalWeight += weight;
                         }
                     }
                 }
@@ -89,8 +92,12 @@ export const getStudentsStats = (teacherId) => {
                 if(student.closeHomeworks <= 0){
                     student.averageScore = 0;
                 }else{
-                    student.averageScore /= student.closeHomeworks;
+                    student.averageScore = student.totalWeightedScore / student.totalWeight;
                 }
+
+                delete student.totalWeightedScore;
+                delete student.totalWeight;
+
                 return student;
             });
             
@@ -146,7 +153,7 @@ export const checkPairsInGroup = async (studentIds, teacherId) => {
         });
         
         if (rows.length >= 2) {
-            return { isValid: false, error: "invalid combination of students" };
+            return { isValid: false, error: "Two or more students have already been in the same group for 2 homeworks" };
         }
     }
     
@@ -186,7 +193,7 @@ export const getCloseHomeworkStatsOfStudent = (studentId) => {
                 
                 const homeworks = [];
                 let weightedSum = 0;
-                let homeworkWithScores = 0;
+                let totalWeight = 0;
                 
                 for (const row of rows) {
                     homeworks.push({
@@ -201,12 +208,13 @@ export const getCloseHomeworkStatsOfStudent = (studentId) => {
                     });
                     
                     if (row.score !== null) {
-                        weightedSum += row.score * (1 / row.groupSize);
-                        homeworkWithScores++;
+                        const weight = (1 / row.groupSize);
+                        weightedSum += row.score * weight;
+                        totalWeight += weight;
                     }
                 }
                 
-                const averageScore = homeworkWithScores > 0 ? weightedSum / homeworkWithScores : 0;
+                const averageScore = totalWeight > 0 ? weightedSum / totalWeight : 0;
                 
                 resolve({ homeworks, averageScore });
             });

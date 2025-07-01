@@ -45,32 +45,15 @@ export const createHomework = (homework, studentsIds) => {
     });
 };
 
-// get all the homeworks of a teacher
-export const listHomeworks = (teacherId) => {
+// get all the homeworks of a teacher (with optional filter)
+export const listHomeworks = (teacherId, filter = null) => {
     return new Promise((resolve, reject) => {
-        const sql = 'SELECT * FROM homework WHERE teacherId = ?';
-        db.all(sql, [teacherId], (err, rows) => {
-            if (err) {
-                reject(err);
-            } else {
-                const homeworks = rows.map((row) => new Homework(
-                    row.id,
-                    row.question,
-                    row.answer,
-                    row.state,
-                    row.score,
-                    row.teacherId
-                ));
-                resolve(homeworks);
-            }
-        });
-    });
-}
-
-// get all the homeworks of a teacher that can be evaluated DA AGGIUNGERE NEL README
-export const listReadyHomeworks = (teacherId) => {
-    return new Promise((resolve, reject) => {
-        const sql = 'SELECT * FROM homework WHERE teacherId = ? AND state = "open" AND answer IS NOT NULL';
+        let sql = 'SELECT * FROM homework WHERE teacherId = ?';
+        
+        if (filter === 'ready') {
+            sql += ' AND state = "open" AND answer IS NOT NULL';
+        }
+        
         db.all(sql, [teacherId], (err, rows) => {
             if (err) {
                 reject(err);

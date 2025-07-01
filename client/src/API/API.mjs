@@ -9,16 +9,15 @@ const getHomeworks = async () => {
   });
   if(response.ok) {
     const homeworksJson = await response.json();
-    console.log(homeworksJson);
     return homeworksJson.map(h => new Homework(h.id, h.question, h.answer, h.state, h.score));
   }
   else
-  throw new Error("Internal server error");
+    throw new Error("Internal server error");
 }
 
-// GET /api/homeworks/ready
+// GET /api/homeworks?filter=ready
 const getReadyHomeworks = async () => {
-  const response = await fetch(SERVER_URL + "/api/homeworks/ready", {
+  const response = await fetch(SERVER_URL + "/api/homeworks?filter=ready", {
     credentials: 'include'
   });
   if(response.ok) {
@@ -26,7 +25,7 @@ const getReadyHomeworks = async () => {
     return homeworksJson.map(h => new Homework(h.id, h.question, h.answer, h.state, h.score));
   }
   else
-  throw new Error("Internal server error");
+    throw new Error("Internal server error");
 }
 
 // GET /api/homeworks/<id>

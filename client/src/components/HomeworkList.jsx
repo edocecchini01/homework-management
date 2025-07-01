@@ -66,7 +66,7 @@ function StudentOverview({ name, score }) {
       <div className="score-card">
         <p className="score-label">Average score: </p>
         <div className="score-circle">
-          <span className="score-number">{score}</span>
+          <span className="score-number">{parseFloat(score.toFixed(2))}</span>
         </div>
       </div>
       <hr className="dashed" />

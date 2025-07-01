@@ -150,7 +150,7 @@ function StudentItem({student}){
                 <Col>
                     <div style={{ textAlign: 'center' }}>
                         <div className="card-badge-avg">
-                            {student.averageScore}
+                            {parseFloat(student.averageScore.toFixed(2))}
                         </div>
                         <div style={{ fontSize: '1em', color: '#666', marginTop: '4px' }}>
                             Avg. score
