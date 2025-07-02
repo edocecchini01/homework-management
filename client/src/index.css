@@ -143,8 +143,34 @@ hr.dashed {
 
 .main-wrapper {
   min-height: calc(60vh - 56px);
-  padding-top: 56px;
+  padding-top: 40px;
   display: flex;
   justify-content: center;
   align-items: center;
+}
+
+.btn-outline-custom {
+    background-color: transparent;
+    border: 1px solid var(--color-use);
+    color: rgb(48, 48, 48);
+    transition: all 0.2s ease-in-out;
+}
+
+.btn-outline-custom:hover {
+    background-color: var(--color-use);
+    border-color: var(--color-use);
+    color: white;
+}
+
+.btn-outline-custom:focus {
+    background-color: var(--color-use);
+    border-color: var(--color-use);
+    color: black;
+    box-shadow: 0 0 0 0.2rem rgba(255, 150, 59, 0.25);
+}
+
+.btn-outline-custom:active {
+    background-color: var(--color-use);
+    border-color: var(--color-use);
+    color: black;
 }

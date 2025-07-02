@@ -1,5 +1,5 @@
 import { Container, Form, Row, Col, FormGroup, Button, Alert } from "react-bootstrap";
-import { useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useState, useEffect } from 'react';
 import { useAuth } from "../contexts/AuthContext";
 import API from "../API/API.mjs";
@@ -7,13 +7,14 @@ import API from "../API/API.mjs";
 function HomeworkDetail(){
     const {user} = useAuth();
     const { id } = useParams();
+    const navigate = useNavigate();
+    const location = useLocation();
     
     const [homework, setHomework] = useState({}); 
     const [grade, setGrade] = useState('');
     const [answer, setAnswer] = useState('');
 
     const [alert, setAlert] = useState({ show: false, type: '', message: '' });
-
 
     useEffect(() => {
         const getHomework = async () => {
@@ -33,6 +34,18 @@ function HomeworkDetail(){
 
     const handleCloseAlert = () => {
         setAlert({ show: false, type: '', message: '' });
+    };
+
+    const handleBackToList = () => {
+        const previousFilter = location.state?.from;
+        
+        if (previousFilter === 'ready') {
+            navigate('/homeworks?filter=ready');
+        } else if (previousFilter === 'close') {
+            navigate('/homeworks?filter=close');
+        } else {
+            navigate('/homeworks');
+        }
     };
 
     const handleSubmit = async (e) => {
@@ -115,6 +128,15 @@ return(
             {alert.message}
         </Alert>
     )}
+    <div className="d-flex justify-content-center mb-3">
+        <Button
+            onClick={handleBackToList}
+            className="btn-outline-custom d-flex align-items-center gap-2"
+        >
+            <i className="bi bi-arrow-left"></i>
+            Back to List
+        </Button>
+    </div>
     <div className="main-wrapper">
     <Container className="w-50 p-5 d-flex flex-column gap-3 rounded"
                 style={{ backgroundColor: 'var(--color-cont-l)' }}>

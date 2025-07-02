@@ -53,6 +53,8 @@ export const listHomeworks = (teacherId, filter = null) => {
         if (filter === 'ready') {
             sql += ' AND state = "open" AND answer IS NOT NULL';
         }
+
+        sql += ' ORDER BY id DESC';
         
         db.all(sql, [teacherId], (err, rows) => {
             if (err) {

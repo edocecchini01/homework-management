@@ -1,11 +1,15 @@
 import { Card, Button } from 'react-bootstrap';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 function HomeworkCard({ id, question, answer, state, score }) {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const currentFilter = searchParams.get("filter");
 
   const handleCardClick = () => {
-    navigate(`./${id}`);
+    navigate(`./${id}`, { 
+      state: { from: currentFilter } 
+    });
   };
 
   return (
