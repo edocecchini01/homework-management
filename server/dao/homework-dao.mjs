@@ -177,10 +177,15 @@ export const listOpenHomeworksOfAStudent = (studentId) => {
 }
 
 // answer an homework
-export const answerHomework = (homeworkId, answer) => {
+export const answerHomework = (homeworkId, answer, studentId) => {
     return new Promise((resolve, reject) => {
-        const sqlCheck = 'SELECT id, state FROM homework WHERE id = ?';
-        db.get(sqlCheck, [homeworkId], (err, row) => {
+        const sqlCheck = `
+            SELECT h.id, h.state
+            FROM homework h
+            JOIN student_homework sh ON h.id = sh.homeworkId
+            WHERE h.id = ? AND sh.studentId = ?
+        `;
+        db.get(sqlCheck, [homeworkId, studentId], (err, row) => {
             if (err) return reject(err);
             if(!row){
                 return resolve({status: 'not_found'});

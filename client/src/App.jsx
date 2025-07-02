@@ -6,6 +6,7 @@ import HomeworkList from "./components/HomeworkList";
 import HomeworkDetail from "./components/HomeworkDetail";
 import StudentList from "./components/StudentList";
 import NotFound from "./components/NotFound";
+import RequireRole from "./components/RequireRole";
 import { LoginForm } from "./components/AuthComponents";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 
@@ -28,10 +29,24 @@ function AppContent() {
     <Routes>
       <Route path="/" element={<DefaultLayout />}>
         <Route index element={<Home />} />
-        <Route path="/new-homework" element={<NewHomeworkForm />} />
+        <Route 
+          path="/new-homework" 
+          element={
+          <RequireRole role="teacher">
+            <NewHomeworkForm />
+          </RequireRole>
+          }
+        />
         <Route path="/homeworks" element={<HomeworkList />} />
         <Route path="/homeworks/:id" element={<HomeworkDetail />} />
-        <Route path="/students" element={<StudentList />} />
+        <Route 
+          path="/students" 
+          element={
+          <RequireRole role="teacher">
+            <StudentList />
+          </RequireRole>
+          } 
+        />
         <Route path="*" element={ <NotFound /> } />
       </Route>
     </Routes>

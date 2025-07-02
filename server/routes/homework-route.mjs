@@ -121,13 +121,14 @@ router.patch('/homeworks/:id/answer', isStudent,
     return res.status(422).json({errors: errors.array()});
   }
 
+  const studentId = req.user?.id;
   const homeworkId = req.params.id;
   const { answer } = req.body;
 
   try {
-    const result = await answerHomework(homeworkId,answer);
+    const result = await answerHomework(homeworkId,answer,studentId);
     if (result.status === 'not_found'){
-      return res.status(404).json({ error: 'Homework not found' });
+      return res.status(404).json({ error: 'Homework not found for this student' });
     }
     if (result.status === 'not_open'){
       return res.status(400).json({ error: 'Homework is close' });
