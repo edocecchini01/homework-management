@@ -106,7 +106,7 @@ export const getStudentsStats = (teacherId) => {
     });
 }
 
-// get a teacher by its id
+//TODO get a teacher by its id
 export const getTeacherById = (id) => {
     return new Promise((resolve, reject) => {
         const sql = 'SELECT * FROM user WHERE id = ? AND role = "teacher"';
@@ -175,8 +175,6 @@ export const getCloseHomeworkStatsOfStudent = (studentId) => {
                     h.answer,
                     h.state,
                     h.score,
-                    u.name AS teacherName,
-                    u.surname AS teacherSurname,
                     (
                         SELECT COUNT(*) 
                         FROM student_homework sh2 
@@ -184,7 +182,6 @@ export const getCloseHomeworkStatsOfStudent = (studentId) => {
                     ) AS groupSize
                 FROM student_homework sh
                 JOIN homework h ON sh.homeworkId = h.id
-                JOIN user u ON h.teacherId = u.id
                 WHERE sh.studentId = ?
                 AND h.state = 'close'
             `;
@@ -201,10 +198,7 @@ export const getCloseHomeworkStatsOfStudent = (studentId) => {
                         question: row.question,
                         answer: row.answer,
                         state: row.state,
-                        teacherName: row.teacherName,
-                        teacherSurname: row.teacherSurname,
                         score: row.score,
-                        groupSize: row.groupSize
                     });
                     
                     if (row.score !== null) {

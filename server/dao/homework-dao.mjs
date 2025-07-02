@@ -146,12 +146,9 @@ export const listOpenHomeworksOfAStudent = (studentId) => {
                 SELECT 
                     h.id,
                     h.question,
-                    h.answer,
-                    u.name AS teacherName,
-                    u.surname AS teacherSurname
+                    h.answer
                 FROM student_homework sh
                 JOIN homework h ON sh.homeworkId = h.id
-                JOIN user u ON h.teacherId = u.id
                 WHERE sh.studentId = ?
                 AND h.state = 'open'
             `;
@@ -164,8 +161,6 @@ export const listOpenHomeworksOfAStudent = (studentId) => {
                         id: row.id,
                         question: row.question,
                         answer: row.answer,
-                        teacherName: row.teacherName,
-                        teacherSurname: row.teacherSurname,
                     });
                 }
                 resolve(homeworks);

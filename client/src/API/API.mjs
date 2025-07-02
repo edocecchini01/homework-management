@@ -139,9 +139,7 @@ const getOpenHomeworks = async (studentId) => {
       question: h.question,
       answer: h.answer,
       state: "open",
-      score: null,
-      teacherName: h.teacherName,
-      teacherSurname: h.teacherSurname
+      score: null
     }));
   } else {
     const errMessage = await response.json();
@@ -173,6 +171,7 @@ const getClosedHomeworks = async (studentId) => {
   
   if (response.ok) {
     const statsJson = await response.json();
+    console.log(statsJson);
     return {
       homeworks: statsJson.homeworks.map(h => ({
         id: h.id,
@@ -180,8 +179,6 @@ const getClosedHomeworks = async (studentId) => {
         answer: h.answer,
         state: "closed",
         score: h.score,
-        teacherName: h.teacherName,
-        teacherSurname: h.teacherSurname
       })),
       averageScore: statsJson.averageScore
     };

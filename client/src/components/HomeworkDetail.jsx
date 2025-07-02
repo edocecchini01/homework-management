@@ -231,7 +231,6 @@ return(
             {user.role === "student" && (
             <Row>
                 <Col><strong>Teacher:</strong></Col>
-                <Col>{homework.teacherName} {homework.teacherSurname}</Col>
             </Row>
             )}
             <hr className="dashed"/>

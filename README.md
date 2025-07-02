@@ -189,8 +189,6 @@ Response body:
     "id": 1,
     "question": "Quanto fa 4 + 4?",
     "answer": "Fa 8!",
-    "teacherName": "Mario",
-    "teacherSurname": "Polidori"
   },
   ...
 ]
@@ -238,9 +236,7 @@ Response body:
       "question": "Quanto fa 4 + 4?",
       "answer": "Fa 8!",
       "state": "close",
-      "teacherName": "Mario",
-      "teacherSurname": "Polidori",
-      "score": 28
+      "score": 28,
     },
     ...
   ],
