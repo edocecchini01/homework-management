@@ -80,6 +80,8 @@ Response body:
   "state": "close",
   "score": 20.0,
   "teacherId": 1,
+  "teacherName": "Mario",
+  "teacherSurname": "Rossi",
   "group": [
     {
       "id": 2,
@@ -96,7 +98,7 @@ Response body:
 }
 ```
 
-Authorization (user role): teacher, student
+Authorization (user role): authenticated
 
 ### __Grade a homework__
 
@@ -188,7 +190,7 @@ Response body:
   {
     "id": 1,
     "question": "Quanto fa 4 + 4?",
-    "answer": "Fa 8!",
+    "answer": "Fa 8!"
   },
   ...
 ]
@@ -236,7 +238,7 @@ Response body:
       "question": "Quanto fa 4 + 4?",
       "answer": "Fa 8!",
       "state": "close",
-      "score": 28,
+      "score": 28
     },
     ...
   ],

@@ -75,7 +75,12 @@ export const listHomeworks = (teacherId, filter = null) => {
 //get an homework given its id DA FIXARE NEL README AGGIUNGI GRUPPO
 export const getHomeworkById = (id) => {
     return new Promise((resolve, reject) => {
-        const sqlHomework = 'SELECT * FROM homework WHERE id = ?';
+        const sqlHomework = `
+            SELECT h.*, u.name AS teacherName, u.surname AS teacherSurname
+            FROM homework h
+            JOIN user u ON h.teacherId = u.id
+            WHERE h.id = ?
+        `;
         db.get(sqlHomework, [id], (err, row) => {
             if (err) {
                 reject(err);
@@ -99,6 +104,8 @@ export const getHomeworkById = (id) => {
                             state: row.state,
                             score: row.score,
                             teacherId: row.teacherId,
+                            teacherName: row.teacherName,
+                            teacherSurname: row.teacherSurname,
                             group: students
                         };
                         resolve(homework);

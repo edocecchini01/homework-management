@@ -35,7 +35,6 @@ const getHomework = async (homeworkId) => {
   });
   if(response.ok) {
     const homeworkJson = await response.json();
-    // Se la risposta contiene anche il gruppo:
     return {
       ...new Homework(
         homeworkJson.id,
@@ -45,6 +44,8 @@ const getHomework = async (homeworkId) => {
         homeworkJson.score,
         homeworkJson.teacherId
       ),
+      teacherName: homeworkJson.teacherName,
+      teacherSurname: homeworkJson.teacherSurname,
       group: homeworkJson.group
     };
   }

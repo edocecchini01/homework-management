@@ -149,6 +149,13 @@ return(
             </ul>
         </Row>
         <hr className="dashed"/>
+        {user.role === "student" && (
+            <Row>
+                <Col>
+                    <i className="bi bi-person-workspace"></i> <strong>Teacher:</strong> {homework.teacherSurname} {homework.teacherName}
+                </Col>
+            </Row>
+        )}
         <Row className="justify-content-center my-3">
             <Col xs="auto">
                 <h5>Score:</h5>
@@ -228,12 +235,14 @@ return(
                     ))}
                 </ul>
             </Row>
+            <hr className="dashed"/>
             {user.role === "student" && (
             <Row>
-                <Col><strong>Teacher:</strong></Col>
+                <Col className="mt-2">
+                    <i className="bi bi-person-workspace"></i> <strong>Teacher:</strong> {homework.teacherSurname} {homework.teacherName}
+                </Col>
             </Row>
             )}
-            <hr className="dashed"/>
             {user.role === "teacher" ? (
                 <FormGroup className="mb-3">
                     <Form.Label><strong>Score:</strong></Form.Label>
