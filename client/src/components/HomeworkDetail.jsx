@@ -13,6 +13,8 @@ function HomeworkDetail(){
     const [homework, setHomework] = useState({}); 
     const [grade, setGrade] = useState('');
     const [answer, setAnswer] = useState('');
+    const [editable, setEditable] = useState(true);
+
 
     const [alert, setAlert] = useState({ show: false, type: '', message: '' });
 
@@ -23,6 +25,7 @@ function HomeworkDetail(){
             
             if (user.role === "student" && homework.answer) {
                 setAnswer(homework.answer);
+                setEditable(false);
             }
         };
         getHomework();
@@ -46,6 +49,10 @@ function HomeworkDetail(){
         } else {
             navigate('/homeworks');
         }
+    };
+
+    const handleEditable = () => {
+        setEditable(true);
     };
 
     const handleSubmit = async (e) => {
@@ -227,6 +234,25 @@ return(
                 </Row>
             </>
             ) : (
+            !editable ? (
+            <>
+                <Form.Group className="mb-3" controlId="formHomeworkQuestion">
+                    <Form.Label className="mb-3"><strong>Answer:</strong></Form.Label>
+                        <Form.Control 
+                            as="textarea" 
+                            rows={3} 
+                            placeholder="Enter the new answer to the question" 
+                            disabled 
+                            value={answer}
+                            onChange={(e) => setAnswer(e.target.value)}
+                        />
+                </Form.Group>
+                <div type="button" onClick={handleEditable} 
+                    className="mb-3 modify-button">
+                    <><i className="bi bi-pencil-square"></i> Modify answer</>
+                </div>
+            </>
+            ) : (
             <>
                 <Form.Group className="mb-3" controlId="formHomeworkQuestion">
                     <Form.Label className="mb-3"><strong>Answer:</strong></Form.Label>
@@ -239,13 +265,12 @@ return(
                             onChange={(e) => setAnswer(e.target.value)}
                         />
                 </Form.Group>
-                <Button type="submit" style={{ backgroundColor: 'var(--color-use)', color: 'black' }} className="mb-3">
-                    {answer
-                        ? (<><i className="bi bi-pencil-square"></i> Modify answer</>)
-                        : (<><i className="bi bi-check2-square"></i> Answer</>)
-                    }
+                <Button type="submit" 
+                    style={{ backgroundColor: 'var(--color-use)', color: 'black' }} className="mb-3">
+                    <><i className="bi bi-check2-square"></i> Answer</>
                 </Button>
-            </>
+            </> 
+            )
             )}
             <Row>
                 <Col className="mb-3"><strong>Group members:</strong></Col>
