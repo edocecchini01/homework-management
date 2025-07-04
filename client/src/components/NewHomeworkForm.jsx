@@ -41,7 +41,7 @@ function NewHomeworkForm() {
             setSelectedStudents([]);
             
         } catch (err) {
-            showAlert('danger', `${err.error || err}`);
+            showAlert('danger', err.message);
         }
     };
 

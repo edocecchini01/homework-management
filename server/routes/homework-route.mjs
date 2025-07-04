@@ -10,7 +10,7 @@ const router = express.Router();
 router.post('/homeworks',
   isTeacher, 
   [
-  check('question').notEmpty(),
+  check('question').notEmpty().withMessage('Question can not be empty'),
   check('studentsIds').isArray({min: 2, max: 6}).withMessage('A group must include between 2 and 6 students'),
 ], async (req, res) => {
   const errors = validationResult(req);
@@ -33,7 +33,7 @@ router.post('/homeworks',
     await createHomework(homeworkToCreate,studentsIds);
     res.status(201).end();
   } catch {
-    res.status(500).json({'error': 'Internal Server Error'});
+    res.status(500).json({ error: 'Internal Server Error' });
   }
 });
 
@@ -68,7 +68,7 @@ router.get('/homeworks/:id', isLoggedIn, async (req, res) => {
 // PATCH /api/homeworks/<id>/score
 router.patch('/homeworks/:id/score', isTeacher,
   [
-  check('score').notEmpty(),
+  check('score').notEmpty().withMessage('Score can not be empty'),
   check('score').isInt({min: 0, max: 30}).withMessage('Score must be between 0 and 30'),
 ], async (req, res) => {
   const errors = validationResult(req);
@@ -114,10 +114,11 @@ router.get('/students/:id/homeworks', isStudent, async (req, res) => {
 // PATCH /api/homeworks/<id>/answer
 router.patch('/homeworks/:id/answer', isStudent,
   [
-  check('answer').notEmpty(),
+  check('answer').notEmpty().withMessage('Answer can not be empty'),
   check('answer').isString().withMessage('Answer must be a string'),
 ], async (req, res) => {
   const errors = validationResult(req);
+  console.log(errors);
   if (!errors.isEmpty()) {
     return res.status(422).json({errors: errors.array()});
   }
@@ -137,7 +138,7 @@ router.patch('/homeworks/:id/answer', isStudent,
 
     res.status(204).end();
   } catch {
-    res.status(503).json({error: 'Impossible to create the homework'});
+    res.status(500).json({ error: 'Internal Server Error' });
   }
 });
 

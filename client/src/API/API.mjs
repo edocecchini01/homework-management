@@ -10,9 +10,10 @@ const getHomeworks = async () => {
   if(response.ok) {
     const homeworksJson = await response.json();
     return homeworksJson.map(h => new Homework(h.id, h.question, h.answer, h.state, h.score));
+  }else {
+    const errorData = await response.json();
+    throw new Error(errorData.error);
   }
-  else
-    throw new Error("Internal server error");
 }
 
 // GET /api/homeworks?filter=ready
@@ -23,9 +24,10 @@ const getReadyHomeworks = async () => {
   if(response.ok) {
     const homeworksJson = await response.json();
     return homeworksJson.map(h => new Homework(h.id, h.question, h.answer, h.state, h.score));
+  }else {
+    const errorData = await response.json();
+    throw new Error(errorData.error);
   }
-  else
-    throw new Error("Internal server error");
 }
 
 // GET /api/homeworks/<id>
@@ -48,9 +50,10 @@ const getHomework = async (homeworkId) => {
       teacherSurname: homeworkJson.teacherSurname,
       group: homeworkJson.group
     };
+  }else {
+    const errorData = await response.json();
+    throw new Error(errorData.error);
   }
-  else
-  throw new Error("Internal server error");
 }
 
 // POST /api/homeworks
@@ -66,8 +69,14 @@ const createHomework = async (question, studentsIds) => {
   });
   
   if (!response.ok) {
-    const errMessage = await response.json();
-    throw errMessage;
+    const errorData = await response.json();
+    if (response.status === 422) {
+      const message = errorData.errors && errorData.errors[0]?.msg 
+        ? errorData.errors[0].msg
+        : errorData.error || "Validation error";
+      throw new Error(message);
+    }
+    throw new Error(errorData.error);
   }
   return null;
 }
@@ -85,9 +94,10 @@ const getStudents = async () => {
       surname: s.surname,
       email: s.email
     }));
+  }else {
+    const errorData = await response.json();
+    throw new Error(errorData.error);
   }
-  else
-    throw new Error("Internal server error");
 }
 
 // PATCH /api/homeworks/<id>/score
@@ -100,10 +110,15 @@ const gradeHomework = async (homeworkId, score) => {
   });
   
   if (!response.ok) {
-    const errMessage = await response.json();
-    throw errMessage;
+    const errorData = await response.json();
+    if (response.status === 422) {
+      const message = errorData.errors && errorData.errors[0]?.msg 
+        ? errorData.errors[0].msg
+        : errorData.error || "Validation error";
+      throw new Error(message);
+    }
+    throw new Error(errorData.error);
   }
-  return null;
 }
 
 // GET /api/students/stats
@@ -122,9 +137,10 @@ const getStudentsStats = async () => {
       closeHomeworks: s.closeHomeworks,
       averageScore: s.averageScore
     }));
+  }else {
+    const errorData = await response.json();
+    throw new Error(errorData.error);
   }
-  else
-    throw new Error("Internal server error");
 }
 
 // GET /api/students/<id>/homeworks
@@ -143,8 +159,8 @@ const getOpenHomeworks = async (studentId) => {
       score: null
     }));
   } else {
-    const errMessage = await response.json();
-    throw errMessage;
+    const errorData = await response.json();
+    throw new Error(errorData.error);
   }
 }
 
@@ -158,10 +174,15 @@ const answerHomework = async (homeworkId, answer) => {
   });
   
   if (!response.ok) {
-    const errMessage = await response.json();
-    throw errMessage;
+    const errorData = await response.json();
+    if (response.status === 422) {
+      const message = errorData.errors && errorData.errors[0]?.msg 
+        ? errorData.errors[0].msg
+        : errorData.error || "Validation error";
+      throw new Error(message);
+    }
+    throw new Error(errorData.error);
   }
-  return null;
 }
 
 // GET /api/students/<id>/homeworks/stats
@@ -184,8 +205,8 @@ const getClosedHomeworks = async (studentId) => {
       averageScore: statsJson.averageScore
     };
   } else {
-    const errMessage = await response.json();
-    throw errMessage;
+    const errorData = await response.json();
+    throw new Error(errorData.error);
   }
 }
 

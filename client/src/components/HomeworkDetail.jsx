@@ -68,7 +68,7 @@ function HomeworkDetail(){
                     }));
                 
                 } catch (err) {
-                    showAlert('danger', `${err.error || err}`);
+                    showAlert('danger', err.message);
                 }
             }
 
@@ -93,7 +93,7 @@ function HomeworkDetail(){
                     }));
                 
                 } catch (err) {
-                    showAlert('danger', `${err.error || err}`);
+                    showAlert('danger', err.message);
                 }
             }
     };
