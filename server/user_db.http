@@ -1,0 +1,311 @@
+### STUDENTI (20)
+
+# Studente 1
+POST http://localhost:3001/api/dev-create-user?secret=creeeeeeate
+Content-Type: application/json
+
+{
+  "name": "Marco",
+  "surname": "Rossi",
+  "email": "marco.rossi@student.it",
+  "password": "student123",
+  "role": "student"
+}
+
+###
+
+# Studente 2
+POST http://localhost:3001/api/dev-create-user?secret=creeeeeeate
+Content-Type: application/json
+
+{
+  "name": "Giulia",
+  "surname": "Bianchi",
+  "email": "giulia.bianchi@student.it",
+  "password": "student123",
+  "role": "student"
+}
+
+###
+
+# Studente 3
+POST http://localhost:3001/api/dev-create-user?secret=creeeeeeate
+Content-Type: application/json
+
+{
+  "name": "Alessandro",
+  "surname": "Verdi",
+  "email": "alessandro.verdi@student.it",
+  "password": "student123",
+  "role": "student"
+}
+
+###
+
+# Studente 4
+POST http://localhost:3001/api/dev-create-user?secret=creeeeeeate
+Content-Type: application/json
+
+{
+  "name": "Francesca",
+  "surname": "Neri",
+  "email": "francesca.neri@student.it",
+  "password": "student123",
+  "role": "student"
+}
+
+###
+
+# Studente 5
+POST http://localhost:3001/api/dev-create-user?secret=creeeeeeate
+Content-Type: application/json
+
+{
+  "name": "Luca",
+  "surname": "Ferrari",
+  "email": "luca.ferrari@student.it",
+  "password": "student123",
+  "role": "student"
+}
+
+###
+
+# Studente 6
+POST http://localhost:3001/api/dev-create-user?secret=creeeeeeate
+Content-Type: application/json
+
+{
+  "name": "Martina",
+  "surname": "Romano",
+  "email": "martina.romano@student.it",
+  "password": "student123",
+  "role": "student"
+}
+
+###
+
+# Studente 7
+POST http://localhost:3001/api/dev-create-user?secret=creeeeeeate
+Content-Type: application/json
+
+{
+  "name": "Davide",
+  "surname": "Gallo",
+  "email": "davide.gallo@student.it",
+  "password": "student123",
+  "role": "student"
+}
+
+###
+
+# Studente 8
+POST http://localhost:3001/api/dev-create-user?secret=creeeeeeate
+Content-Type: application/json
+
+{
+  "name": "Chiara",
+  "surname": "Conti",
+  "email": "chiara.conti@student.it",
+  "password": "student123",
+  "role": "student"
+}
+
+###
+
+# Studente 9
+POST http://localhost:3001/api/dev-create-user?secret=creeeeeeate
+Content-Type: application/json
+
+{
+  "name": "Matteo",
+  "surname": "Ricci",
+  "email": "matteo.ricci@student.it",
+  "password": "student123",
+  "role": "student"
+}
+
+###
+
+# Studente 10
+POST http://localhost:3001/api/dev-create-user?secret=creeeeeeate
+Content-Type: application/json
+
+{
+  "name": "Sara",
+  "surname": "Marino",
+  "email": "sara.marino@student.it",
+  "password": "student123",
+  "role": "student"
+}
+
+###
+
+# Studente 11
+POST http://localhost:3001/api/dev-create-user?secret=creeeeeeate
+Content-Type: application/json
+
+{
+  "name": "Federico",
+  "surname": "Greco",
+  "email": "federico.greco@student.it",
+  "password": "student123",
+  "role": "student"
+}
+
+###
+
+# Studente 12
+POST http://localhost:3001/api/dev-create-user?secret=creeeeeeate
+Content-Type: application/json
+
+{
+  "name": "Elena",
+  "surname": "Bruno",
+  "email": "elena.bruno@student.it",
+  "password": "student123",
+  "role": "student"
+}
+
+###
+
+# Studente 13
+POST http://localhost:3001/api/dev-create-user?secret=creeeeeeate
+Content-Type: application/json
+
+{
+  "name": "Simone",
+  "surname": "Gatti",
+  "email": "simone.gatti@student.it",
+  "password": "student123",
+  "role": "student"
+}
+
+###
+
+# Studente 14
+POST http://localhost:3001/api/dev-create-user?secret=creeeeeeate
+Content-Type: application/json
+
+{
+  "name": "Valentina",
+  "surname": "Rizzo",
+  "email": "valentina.rizzo@student.it",
+  "password": "student123",
+  "role": "student"
+}
+
+###
+
+# Studente 15
+POST http://localhost:3001/api/dev-create-user?secret=creeeeeeate
+Content-Type: application/json
+
+{
+  "name": "Andrea",
+  "surname": "Lombardi",
+  "email": "andrea.lombardi@student.it",
+  "password": "student123",
+  "role": "student"
+}
+
+###
+
+# Studente 16
+POST http://localhost:3001/api/dev-create-user?secret=creeeeeeate
+Content-Type: application/json
+
+{
+  "name": "Beatrice",
+  "surname": "Moretti",
+  "email": "beatrice.moretti@student.it",
+  "password": "student123",
+  "role": "student"
+}
+
+###
+
+# Studente 17
+POST http://localhost:3001/api/dev-create-user?secret=creeeeeeate
+Content-Type: application/json
+
+{
+  "name": "Gabriele",
+  "surname": "Barbieri",
+  "email": "gabriele.barbieri@student.it",
+  "password": "student123",
+  "role": "student"
+}
+
+###
+
+# Studente 18
+POST http://localhost:3001/api/dev-create-user?secret=creeeeeeate
+Content-Type: application/json
+
+{
+  "name": "Alessia",
+  "surname": "Fontana",
+  "email": "alessia.fontana@student.it",
+  "password": "student123",
+  "role": "student"
+}
+
+###
+
+# Studente 19
+POST http://localhost:3001/api/dev-create-user?secret=creeeeeeate
+Content-Type: application/json
+
+{
+  "name": "Nicola",
+  "surname": "Santoro",
+  "email": "nicola.santoro@student.it",
+  "password": "student123",
+  "role": "student"
+}
+
+###
+
+# Studente 20
+POST http://localhost:3001/api/dev-create-user?secret=creeeeeeate
+Content-Type: application/json
+
+{
+  "name": "Giorgia",
+  "surname": "Caputo",
+  "email": "giorgia.caputo@student.it",
+  "password": "student123",
+  "role": "student"
+}
+
+###
+
+### DOCENTI (2)
+
+# Docente 1
+POST http://localhost:3001/api/dev-create-user?secret=creeeeeeate
+Content-Type: application/json
+
+{
+  "name": "Maria",
+  "surname": "Ricci",
+  "email": "maria.ricci@teacher.it",
+  "password": "teacher123",
+  "role": "teacher"
+}
+
+###
+
+# Docente 2
+POST http://localhost:3001/api/dev-create-user?secret=creeeeeeate
+Content-Type: application/json
+
+{
+  "name": "Giuseppe",
+  "surname": "Bianchi",
+  "email": "giuseppe.bianchi@teacher.it",
+  "password": "teacher321",
+  "role": "teacher"
+}
+
+###

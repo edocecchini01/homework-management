@@ -15,14 +15,15 @@ router.post('/homeworks',
 ], async (req, res) => {
   const errors = validationResult(req);
 
-  const teacherId = req.user?.id;
-  const { question, studentsIds } = req.body;
-
-  const valid = await checkPairsInGroup(studentsIds,teacherId);
   if (!errors.isEmpty()) {
     return res.status(422).json({errors: errors.array()});
   }
 
+  const teacherId = req.user?.id;
+  const { question, studentsIds } = req.body;
+
+  const valid = await checkPairsInGroup(studentsIds,teacherId);
+  
   if(!valid.isValid){
     return res.status(422).json({error: valid.error});
   }
@@ -32,7 +33,7 @@ router.post('/homeworks',
     await createHomework(homeworkToCreate,studentsIds);
     res.status(201).end();
   } catch {
-    res.status(503).json({'error': 'Impossible to create the homework'});
+    res.status(500).json({'error': 'Internal Server Error'});
   }
 });
 
@@ -60,7 +61,7 @@ router.get('/homeworks/:id', isLoggedIn, async (req, res) => {
     }
   }
   catch {
-    res.status(500).end();
+    res.status(500).json({ error: 'Internal Server Error' });
   }
 });
 
@@ -88,12 +89,12 @@ router.patch('/homeworks/:id/score', isTeacher,
       return res.status(400).json({ error: 'Homework is close' });
     }
     if (result.status === 'no_answer'){
-      return res.status(400).json({ error: 'Homework has no answer' }) 
+      return res.status(400).json({ error: 'No answer provided' }) 
     }
 
     res.status(204).end();
   } catch {
-    res.status(503).json({error: 'Impossible to create the homework'});
+    res.status(500).json({error: 'Internal Server Error'});
   }
 });
 
