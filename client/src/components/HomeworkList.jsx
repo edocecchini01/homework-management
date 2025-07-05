@@ -11,10 +11,12 @@ function HomeworkList() {
   const filter = searchParams.get("filter");
   const [homeworks, setHomeworks] = useState([]);
   const [avgScore, setAvgScore] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
 
   const getHomeworks = async () => {
+    setIsLoading(true);
     let homeworks;
     if(user && user.role === "teacher"){
       if(filter === "ready"){
@@ -33,6 +35,7 @@ function HomeworkList() {
         }
     }
     if(homeworks) setHomeworks(homeworks);
+    setIsLoading(false);
   };
     getHomeworks();
   }, [user, filter]);
@@ -41,7 +44,22 @@ function HomeworkList() {
     <>
     {filter === "close" ? <StudentOverview name={user.name} score={avgScore} /> : <h3 className='ms-4'>Homeworks list: </h3>}
     <Container className="mt-5">
-      <Row>
+      {isLoading ? (
+        <Row>
+          <Col>
+            <p className="mt-2">Loading homeworks...</p>
+          </Col>
+        </Row>
+      ) : homeworks.length === 0 ? (
+        <Row>
+          <Col>
+            <p className="jersey-font-small text-center mt-4">
+              No homeworks found ! <i className="bi bi-emoji-frown-fill"></i>
+            </p>
+          </Col>
+        </Row>
+      ) : (
+        <Row>
         {homeworks.map((hw) => (
           <Col md={4} key={hw.id} className="mb-4">
             <HomeworkCard
@@ -53,7 +71,8 @@ function HomeworkList() {
             />
           </Col>
         ))}
-      </Row>
+        </Row>
+      )}
     </Container>
     </>
   );
