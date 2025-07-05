@@ -5,7 +5,7 @@ import NewHomeworkForm from "./components/NewHomeworkForm";
 import HomeworkList from "./components/HomeworkList";
 import HomeworkDetail from "./components/HomeworkDetail";
 import StudentList from "./components/StudentList";
-import NotFound from "./components/NotFound";
+import { NotFound } from "./components/Utils";
 import RequireRole from "./components/RequireRole";
 import { LoginForm } from "./components/AuthComponents";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";

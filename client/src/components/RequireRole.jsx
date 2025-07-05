@@ -1,4 +1,4 @@
-import NotAuthorized from './NotAuthorized';
+import { NotAuthorized } from './Utils';
 import { useAuth } from '../contexts/AuthContext';
 
 function RequireRole({ role, children }) {

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Form, Button, Row, Col, Alert, Container } from 'react-bootstrap';
 import { useAuth } from '../contexts/AuthContext';
+import { ConfirmModal } from "./Utils";
 
 function LoginForm() {
   const { login } = useAuth();
@@ -87,13 +88,27 @@ function LoginForm() {
 
 function LogoutButton() {
   const { logout, user } = useAuth();
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+
+  const confirmLogout = async () => {
+    await logout();
+  };
 
   return (
-    <div className="d-flex align-items-center">
-      <Button variant="outline-danger" onClick={logout}>
+    <>
+      <ConfirmModal
+        show={showLogoutModal}
+        onHide={() => setShowLogoutModal(false)}
+        onConfirm={confirmLogout}
+        title="Logout"
+        message={`${user.name}, are you sure you want to exit from your account?`}
+        confirmText="Exit"
+        variant="danger"
+      />
+      <Button variant="outline-danger" onClick={() => setShowLogoutModal(true)}>
         Logout
       </Button>
-    </div>
+    </>
   );
 }
 

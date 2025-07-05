@@ -2,6 +2,7 @@ import { Container, Form, Row, Col, FormGroup, Button, Alert } from "react-boots
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useState, useEffect } from 'react';
 import { useAuth } from "../contexts/AuthContext";
+import { ConfirmModal } from "./Utils";
 import API from "../API/API.mjs";
 
 function HomeworkDetail(){
@@ -17,6 +18,7 @@ function HomeworkDetail(){
 
 
     const [alert, setAlert] = useState({ show: false, type: '', message: '' });
+    const [showGradeModal, setShowGradeModal] = useState(false);
 
     useEffect(() => {
         const getHomework = async () => {
@@ -63,20 +65,8 @@ function HomeworkDetail(){
                     showAlert('danger', 'No permission to grade other teachers homeworks');
                     return;
                 }
-    
-                try {
-                    await API.gradeHomework(id,grade);
-                    showAlert('success', 'Homework graded successfully!');
-                
-                    setHomework(prevHomework => ({
-                        ...prevHomework,
-                        state: "close",
-                        score: grade
-                    }));
-                
-                } catch (err) {
-                    showAlert('danger', err.message);
-                }
+
+                setShowGradeModal(true);
             }
 
             if(user.role === "student"){
@@ -105,6 +95,23 @@ function HomeworkDetail(){
             }
     };
 
+    const confirmGrade = async () => {
+        try {
+            await API.gradeHomework(id,grade);
+            showAlert('success', 'Homework graded successfully!');
+                
+            setHomework(prevHomework => ({
+                ...prevHomework,
+                state: "close",
+                score: grade
+            }));
+                
+        } catch (err) {
+            showAlert('danger', err.message);
+        }
+        setShowGradeModal(false);
+    };
+
 if (!homework || !homework.group) {
   return <div>Loading...</div>;
 }
@@ -124,6 +131,15 @@ if(user.role === "student"){
 
 return(
     <>
+    <ConfirmModal
+        show={showGradeModal}
+        onHide={() => setShowGradeModal(false)}
+        onConfirm={confirmGrade}
+        title="Confirm score"
+        message={`Are you sure you want to assign ${grade}/30 to this homework?`}
+        confirmText="Grade"
+        variant="success"
+    />
     <h3 className='ms-4'>Homework details: </h3>
     {alert.show && (
         <Alert 
