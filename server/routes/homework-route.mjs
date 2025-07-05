@@ -10,7 +10,9 @@ const router = express.Router();
 router.post('/homeworks',
   isTeacher, 
   [
-  check('question').notEmpty().withMessage('Question can not be empty'),
+  check('question')
+      .trim()
+      .notEmpty().withMessage('Question can not be empty or just spaces'),
   check('studentsIds').isArray({min: 2, max: 6}).withMessage('A group must include between 2 and 6 students'),
 ], async (req, res) => {
   const errors = validationResult(req);
@@ -68,8 +70,8 @@ router.get('/homeworks/:id', isLoggedIn, async (req, res) => {
 // PATCH /api/homeworks/<id>/score
 router.patch('/homeworks/:id/score', isTeacher,
   [
-  check('score').notEmpty().withMessage('Score can not be empty'),
-  check('score').isInt({min: 0, max: 30}).withMessage('Score must be between 0 and 30'),
+  check('score').notEmpty().withMessage('Score can not be empty')
+  .isInt({ min: 0, max: 30 }).withMessage('Score must be between 0 and 30'),
 ], async (req, res) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
@@ -114,9 +116,11 @@ router.get('/students/:id/homeworks', isStudent, async (req, res) => {
 // PATCH /api/homeworks/<id>/answer
 router.patch('/homeworks/:id/answer', isStudent,
   [
-  check('answer').notEmpty().withMessage('Answer can not be empty'),
-  check('answer').isString().withMessage('Answer must be a string'),
-], async (req, res) => {
+  check('answer')
+    .trim()
+    .notEmpty().withMessage('Answer can not be empty or only spaces')
+    .isString().withMessage('Answer must be a string'),
+  ], async (req, res) => {
   const errors = validationResult(req);
   console.log(errors);
   if (!errors.isEmpty()) {

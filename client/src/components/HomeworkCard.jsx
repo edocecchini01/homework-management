@@ -27,10 +27,14 @@ function HomeworkCard({ id, question, answer, state, score }) {
       </Card.Header>
       <Card.Body>
         <Card.Title>Question</Card.Title>
-        <Card.Text>{question}</Card.Text>
+        {question && question.length > 150 ? (
+          <Card.Text>{question.substring(0, 150)}...</Card.Text>
+        ) : (
+          <Card.Text>{question}</Card.Text>
+        )}
         <Card.Title>Answer</Card.Title>
-        {answer && answer.length > 100 ? (
-          <Card.Text>{answer.substring(0, 100)}...</Card.Text>
+        {answer && answer.length > 150 ? (
+          <Card.Text>{answer.substring(0, 150)}...</Card.Text>
         ) : (
           <Card.Text className={!answer ? "text-danger" : ""}>
             {answer || 'Not provided'}

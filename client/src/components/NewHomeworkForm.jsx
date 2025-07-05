@@ -90,7 +90,7 @@ function NewHomeworkForm() {
                     />
                 </Form.Group>
                 <Button type="submit" style={{ backgroundColor: 'var(--color-use)', color: 'black' }}>
-                    Submit
+                    Create
                 </Button>
             </Form>
             </Container>
