@@ -354,6 +354,7 @@ Authorization (user role): authenticated
 - `NavHeader` (in `NavHeader.jsx`): Navigation bar with role-based menu items (Class tab only for teachers)
 - `DefaultLayout` (in `DefaultLayout.jsx`): Layout wrapper component providing consistent user interface
 - `AuthComponents` (in `AuthComponents.jsx`): Contains `LoginForm` for user authentication and `LogoutButton`
+- `AuthContext` (in `AuthContext.jsx`): React Context provider managing global authentication state and providing user access and login/logout functionality throughout the application
 - `RequireRole` (in `RequireRole.jsx`): Wrapper component for role-based route protection, restricting access based on user role (used to prevent students from accessing teacher routes)
 - `Utils` (in `Utils.jsx`): Utility components including `ConfirmModal` for confirmation dialogs, `NotFound` for 404 pages, and `NotAuthorized` for access denied messages
 
@@ -371,11 +372,11 @@ Authorization (user role): authenticated
 
 #### Students:
 (password = student123)
+- luca.ferrari@student.it
 - marco.rossi@student.it
 - giulia.bianchi@student.it
 - alessandro.verdi@student.it
 - francesca.neri@student.it
-- luca.ferrari@student.it
 - martina.romano@student.it
 - davide.gallo@student.it
 - chiara.conti@student.it
