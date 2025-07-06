@@ -1,4 +1,3 @@
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/F9jR7G97)
 # Exam #2: "Compiti"
 ## Student: s339169 Cecchini Edoardo 
 
@@ -157,7 +156,7 @@ HTTP Method: GET.
 
 Description: Retrieve for all the students, how many open homework, how many closed homework, and the average score they got in the homework assigned by the current teacher.
 
-Response: `200 OK` (success) or `500 Internal Server Error` (generic error). In case of success, returns an array of questions in JSON format (see below). Else, returns an error message.
+Response: `200 OK` (success) or `500 Internal Server Error` (generic error).
 
 Response body:
 ```
@@ -393,6 +392,6 @@ Authorization (user role): authenticated
 - nicola.santoro@student.it
 - giorgia.caputo@student.it
 
-#### Teacher:
+#### Teachers:
 - maria.ricci@teacher.it, teacher123
 - giuseppe.bianchi@teacher.it, teacher321

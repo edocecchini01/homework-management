@@ -26,7 +26,6 @@ function HomeworkDetail(){
             try {
                 setLoading(true);
                 const homework = await API.getHomework(id);
-                console.log(homework);
                 setHomework(homework);
             
                 if (user && user.role === "student" && homework.answer) {

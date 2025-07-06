@@ -106,22 +106,6 @@ export const getStudentsStats = (teacherId) => {
     });
 }
 
-//TODO get a teacher by its id
-export const getTeacherById = (id) => {
-    return new Promise((resolve, reject) => {
-        const sql = 'SELECT * FROM user WHERE id = ? AND role = "teacher"';
-        db.get(sql, [id], (err, row) => {
-            if (err) {
-                reject(err);
-            } else if (row === undefined) {
-                resolve({ error: "Teacher not available, check the inserted id." });
-            } else {
-                resolve(new User(row.id, row.name, row.surname, row.email, undefined, undefined, undefined));
-            }
-        });
-    });
-};
-
 // check pair of student in a group
 export const checkPairsInGroup = async (studentIds, teacherId) => {
     const pairs = [];

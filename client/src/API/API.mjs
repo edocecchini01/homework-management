@@ -192,7 +192,6 @@ const getClosedHomeworks = async (studentId) => {
   
   if (response.ok) {
     const statsJson = await response.json();
-    console.log(statsJson);
     return {
       homeworks: statsJson.homeworks.map(h => ({
         id: h.id,
