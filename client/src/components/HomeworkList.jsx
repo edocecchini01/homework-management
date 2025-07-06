@@ -23,6 +23,7 @@ function HomeworkList() {
         homeworks = await API.getReadyHomeworks();
       }else{
         homeworks = await API.getHomeworks();
+        console.log(homeworks);
       }
     } else if(user && user.role === "student") {
         if(filter === "close"){

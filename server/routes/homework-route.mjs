@@ -6,6 +6,19 @@ import { isStudent, isTeacher, isLoggedIn } from '../middleware/auth.mjs';
 
 const router = express.Router();
 
+// GET /api/homeworks or GET /api/homeworks?filter=ready
+router.get('/homeworks', isTeacher, async (req, res) => {
+  try {
+    const teacherId = req.user?.id;
+    const filter = req.query.filter;
+    
+    const homeworks = await listHomeworks(teacherId, filter);
+    res.json(homeworks);
+  } catch (err) {
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
 // POST /api/homeworks
 router.post('/homeworks',
   isTeacher, 
@@ -39,20 +52,7 @@ router.post('/homeworks',
   }
 });
 
-// GET /api/homeworks or GET /api/homeworks?filter=ready
-router.get('/homeworks', isTeacher, async (req, res) => {
-  try {
-    const teacherId = req.user?.id;
-    const filter = req.query.filter;
-    
-    const homeworks = await listHomeworks(teacherId, filter);
-    res.json(homeworks);
-  } catch (err) {
-    res.status(500).json({ error: 'Internal Server Error' });
-  }
-});
-
-// GET /api/homeworks/<id> MODIFCA NEL README
+// GET /api/homeworks/<id>
 router.get('/homeworks/:id', isLoggedIn, async (req, res) => {
   try {
     const homework = await getHomeworkById(req.params.id);

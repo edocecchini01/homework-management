@@ -6,6 +6,34 @@ const db = new sqlite.Database('./db/homework.sqlite', (err) => {
     if (err) throw err;
 });
 
+// get all the homeworks of a teacher (with optional filter)
+export const listHomeworks = (teacherId, filter = null) => {
+    return new Promise((resolve, reject) => {
+        let sql = 'SELECT * FROM homework WHERE teacherId = ?';
+        
+        if (filter === 'ready') {
+            sql += ' AND state = "open" AND answer IS NOT NULL';
+        }
+
+        sql += ' ORDER BY id DESC';
+        
+        db.all(sql, [teacherId], (err, rows) => {
+            if (err) {
+                reject(err);
+            } else {
+                const homeworks = rows.map((row) => new Homework(
+                    row.id,
+                    row.question,
+                    row.answer,
+                    row.state,
+                    row.score,
+                ));
+                resolve(homeworks);
+            }
+        });
+    });
+}
+
 // create an association student-homework
 const addStudentHomework = (studentId, homeworkId) => {
     return new Promise((resolve, reject) => {
@@ -20,7 +48,6 @@ const addStudentHomework = (studentId, homeworkId) => {
 // create a new homework
 export const createHomework = (homework, studentsIds) => {
     return new Promise((resolve, reject) => {
-        // query executed in order
         db.serialize(() => {
             db.run('BEGIN TRANSACTION');
             const sql = 'INSERT INTO homework(question,state,teacherId) VALUES (?, ?, ?)';
@@ -45,36 +72,7 @@ export const createHomework = (homework, studentsIds) => {
     });
 };
 
-// get all the homeworks of a teacher (with optional filter)
-export const listHomeworks = (teacherId, filter = null) => {
-    return new Promise((resolve, reject) => {
-        let sql = 'SELECT * FROM homework WHERE teacherId = ?';
-        
-        if (filter === 'ready') {
-            sql += ' AND state = "open" AND answer IS NOT NULL';
-        }
-
-        sql += ' ORDER BY id DESC';
-        
-        db.all(sql, [teacherId], (err, rows) => {
-            if (err) {
-                reject(err);
-            } else {
-                const homeworks = rows.map((row) => new Homework(
-                    row.id,
-                    row.question,
-                    row.answer,
-                    row.state,
-                    row.score,
-                    row.teacherId
-                ));
-                resolve(homeworks);
-            }
-        });
-    });
-}
-
-//get an homework given its id DA FIXARE NEL README AGGIUNGI GRUPPO
+//get an homework given its id
 export const getHomeworkById = (id) => {
     return new Promise((resolve, reject) => {
         const sqlHomework = `
@@ -130,7 +128,7 @@ export const gradeHomework = (homeworkId, score, teacherId) => {
             if(row.state !== 'open'){
                 return resolve({status: 'not_open'});
             }
-            if(row.answer == null){
+            if(row.answer === null){
                 return resolve({status: 'no_answer'});
             }
             

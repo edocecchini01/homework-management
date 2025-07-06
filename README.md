@@ -5,8 +5,8 @@
 ## React Client Application Routes
 
 - Route `/`: page containing the menu with the options available according to the type of authenticated user. In case the user is not authenticated the user is redirected to the login page
-- Route `/new-homework`: page containing the form for creating a new homework, the content shown is a text-area for the question and the list of all students to choose from to form the group. (Route can only be used by users with teacher role)
-- Route `/students`: page containing the list of the entire class, with information about homeworks and the average score. A radio button is also available for sorting the list. (Route can only be used by users with teacher role)
+- Route `/new-homework`: page containing the form for creating a new homework, the content shown is a text-area for the question and the list of all students to choose from to form the group. (This route can only be used by users with teacher role)
+- Route `/students`: page containing the list of the entire class, with information about homeworks and the average score. A sorting option is also available to organize the list by different criteria. (This route can only be used by users with teacher role)
 - Route `/homeworks`: page containing a list of homeworks as cards, each showing key information. The content updates dynamically based on the user type or request. In particular, there is a filter parameter that can have 2 different values:
   - `/homeworks?filter=ready`: shows homeworks that already have an answer and are ready to be evaluated. (Used by teacher)
   - `/homeworks?filter=close`: shows homeworks that are closed and displays a dashboard with the average score of the authenticated student. (Used by student)
@@ -35,7 +35,7 @@ Response body:
     "question": "Quanto fa 4 + 4?",
     "answer": "Fa 8!",
     "state": "close",
-    "score": 20.0
+    "score": 20.0,
   },
   ...
 ]
