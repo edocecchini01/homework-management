@@ -44,7 +44,6 @@ const getHomework = async (homeworkId) => {
         homeworkJson.answer,
         homeworkJson.state,
         homeworkJson.score,
-        homeworkJson.teacherId
       ),
       teacherName: homeworkJson.teacherName,
       teacherSurname: homeworkJson.teacherSurname,

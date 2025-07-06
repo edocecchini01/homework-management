@@ -73,7 +73,7 @@ HTTP Method: GET.
 
 Description: Retrieve the homework represented by `<id>`.
 
-Response: `200 OK` (success), `404 Not Found` (wrong id), or `500 Internal Server Error` (generic error).
+Response: `200 OK` (success), `403 Forbidden` (unauthorized access), `404 Not Found` (wrong id), or `500 Internal Server Error` (generic error).
 
 Response body:
 ```
@@ -83,7 +83,6 @@ Response body:
   "answer": "Fa 8!",
   "state": "close",
   "score": 20.0,
-  "teacherId": 1,
   "teacherName": "Mario",
   "teacherSurname": "Rossi",
   "group": [

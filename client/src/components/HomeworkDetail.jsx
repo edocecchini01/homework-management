@@ -11,10 +11,11 @@ function HomeworkDetail(){
     const navigate = useNavigate();
     const location = useLocation();
     
-    const [homework, setHomework] = useState({}); 
+    const [homework, setHomework] = useState(null); 
     const [grade, setGrade] = useState('');
     const [answer, setAnswer] = useState('');
     const [editable, setEditable] = useState(true);
+    const [loading, setLoading] = useState(true);
 
 
     const [alert, setAlert] = useState({ show: false, type: '', message: '' });
@@ -22,12 +23,20 @@ function HomeworkDetail(){
 
     useEffect(() => {
         const getHomework = async () => {
-            const homework = await API.getHomework(id);
-            setHomework(homework);
+            try {
+                setLoading(true);
+                const homework = await API.getHomework(id);
+                console.log(homework);
+                setHomework(homework);
             
-            if (user.role === "student" && homework.answer) {
-                setAnswer(homework.answer);
-                setEditable(false);
+                if (user && user.role === "student" && homework.answer) {
+                    setAnswer(homework.answer);
+                    setEditable(false);
+                }
+            } catch (err) {
+                showAlert('danger', err.message);
+            } finally {
+                setLoading(false);
             }
         };
         getHomework();
@@ -61,20 +70,10 @@ function HomeworkDetail(){
             e.preventDefault();
             
             if(user.role === "teacher"){
-                if (user.id !== homework.teacherId) {
-                    showAlert('danger', 'No permission to grade other teachers homeworks');
-                    return;
-                }
-
                 setShowGradeModal(true);
             }
 
             if(user.role === "student"){
-                const isInGroup = homework.group.some(stud => stud.id === user.id);
-                if(!isInGroup){
-                    showAlert('danger', 'You can not answer to other students homework!');
-                    return;
-                }
                 if(answer === homework.answer){
                     showAlert('warning', 'Change the answer to modify it!');
                     return;
@@ -112,21 +111,28 @@ function HomeworkDetail(){
         setShowGradeModal(false);
     };
 
-if (!homework || !homework.group) {
-  return <div>Loading...</div>;
+if (loading) {
+    return <div>Loading...</div>;
 }
 
-if(user.role === "teacher"){
-    if (user.id !== homework.teacherId) {
-        return <p className="jersey-font-small ms-4 mt-4">Not authorized: other teacher's homework!</p>;
-    }
-}
-
-if(user.role === "student"){
-    const isInGroup = homework.group.some(stud => stud.id === user.id);
-    if(!isInGroup){
-        return <p className="jersey-font-small ms-4 mt-4">Not authorized: other student's homework!</p>;
-    }
+if (!homework) {
+    return (
+        <div className="text-center mt-5">
+            {alert.show && (
+                <Alert 
+                    variant={alert.type} 
+                    dismissible 
+                    onClose={handleCloseAlert}
+                    className="my-3"
+                >
+                    {alert.message}
+                </Alert>
+            )}
+            <Button onClick={handleBackToList} className="btn-outline-custom">
+                <i className="bi bi-arrow-left"></i> Back to List
+            </Button>
+        </div>
+    );
 }
 
 return(

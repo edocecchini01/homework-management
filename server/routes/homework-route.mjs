@@ -57,10 +57,23 @@ router.get('/homeworks/:id', isLoggedIn, async (req, res) => {
   try {
     const homework = await getHomeworkById(req.params.id);
     if(homework.error) {
-      res.status(404).json(homework);
-    } else {
-      res.json(homework);
+      return res.status(404).json(homework);
     }
+
+    if (req.user.role === 'teacher') {
+      if (homework.teacherId !== req.user.id) {
+        return res.status(403).json({ error: 'Forbidden: You can not view other teacher homework' });
+      }
+    } 
+    else if (req.user.role === 'student') {
+      const isInGroup = homework.group.some(student => student.id === req.user.id);
+      if (!isInGroup) {
+        return res.status(403).json({ error: 'Forbidden: You can only view homeworks assigned to you' });
+      }
+    }
+
+    const { teacherId, ...homeworkResponse } = homework;
+    res.json(homeworkResponse);
   }
   catch {
     res.status(500).json({ error: 'Internal Server Error' });
